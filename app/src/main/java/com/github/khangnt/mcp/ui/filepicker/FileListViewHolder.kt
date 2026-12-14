@@ -2,12 +2,12 @@ package com.github.khangnt.mcp.ui.filepicker
 
 import android.graphics.drawable.Drawable
 import android.os.Build
-import android.support.v4.content.ContextCompat
+import androidx.core.content.ContextCompat
 import android.text.TextUtils
 import android.view.View
 import com.github.khangnt.mcp.R
 import com.github.khangnt.mcp.ui.common.*
-import kotlinx.android.synthetic.main.item_file_list.view.*
+import com.github.khangnt.mcp.databinding.ItemFileListBinding
 import java.io.File
 
 /**
@@ -31,8 +31,10 @@ class FileListViewHolder(
         itemView: View,
         onClickListener: (model: FileListModel, pos: Int) -> Unit
 ) : CustomViewHolder<FileListModel>(itemView) {
-    private val ivFileIcon = itemView.ivFileIcon
-    private val tvFileName = itemView.tvFileName
+    private val binding = ItemFileListBinding.bind(itemView)
+
+    private val ivFileIcon = binding.ivFileIcon
+    private val tvFileName = binding.tvFileName
 
     private var selected: Boolean? = null
     private var model: FileListModel? = null

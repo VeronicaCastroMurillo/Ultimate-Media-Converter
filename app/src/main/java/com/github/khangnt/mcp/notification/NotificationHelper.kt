@@ -4,10 +4,11 @@ import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.app.PendingIntent.FLAG_IMMUTABLE
 import android.app.PendingIntent.FLAG_UPDATE_CURRENT
 import android.content.Context
 import android.os.Build
-import android.support.v4.app.NotificationCompat
+import androidx.core.app.NotificationCompat
 import com.github.khangnt.mcp.CONVERTER_NOTIFICATION_CHANNEL
 import com.github.khangnt.mcp.R
 import com.github.khangnt.mcp.ui.MainActivity
@@ -23,7 +24,8 @@ class NotificationHelper(private val appContext: Context) {
 
     private val openJobManager by lazy {
         val openJobManagerIntent = MainActivity.openJobManagerIntent(appContext)
-        PendingIntent.getActivity(appContext, 0, openJobManagerIntent, FLAG_UPDATE_CURRENT)
+        PendingIntent.getActivity(appContext, 0, openJobManagerIntent,
+                FLAG_UPDATE_CURRENT or FLAG_IMMUTABLE)
     }
 
     init {

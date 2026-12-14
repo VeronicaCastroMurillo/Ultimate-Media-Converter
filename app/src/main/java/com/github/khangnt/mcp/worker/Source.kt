@@ -117,18 +117,18 @@ class HttpSourceInput(
         requestCalled = true
         acquireWifi()
         okHttpClient.newCall(request).execute().apply {
-            if (this.code() / 100 != 2) {
+            if (this.code / 100 != 2) {
                 releaseWifi()
                 // because this request failed, try get error body and close this Response object
                 this.use {
-                    throw HttpResponseCodeException(this.code(), this.message(),
-                            this.body()?.string() ?: "")
+                    throw HttpResponseCodeException(this.code, this.message,
+                            this.body?.string() ?: "")
                 }
             }
         }
     }
 
-    override fun openInputStream(): InputStream = object : BufferedInputStream(response.body()!!.byteStream()) {
+    override fun openInputStream(): InputStream = object : BufferedInputStream(response.body!!.byteStream()) {
         override fun close() {
             releaseWifi()
             super.close()

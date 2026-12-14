@@ -2,12 +2,12 @@ package com.github.khangnt.mcp.ui.jobmaker.selectoutput
 
 import android.annotation.SuppressLint
 import android.graphics.Color
-import android.support.v4.content.ContextCompat
-import android.support.v7.widget.RecyclerView
+import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.RecyclerView
 import android.view.View
 import com.github.khangnt.mcp.R
 import com.github.khangnt.mcp.ui.common.*
-import kotlinx.android.synthetic.main.item_output_files.view.*
+import com.github.khangnt.mcp.databinding.ItemOutputFilesBinding
 
 /**
  * Created by Simon Pham on 5/8/18.
@@ -27,11 +27,13 @@ class ItemOutputFileViewHolder(
         onEdit: (model: OutputFileAdapterModel, position: Int) -> Unit,
         onResolveConflict: (model: OutputFileAdapterModel, position: Int) -> Unit
 ) : CustomViewHolder<OutputFileAdapterModel>(itemView) {
+    private val binding = ItemOutputFilesBinding.bind(itemView)
+
 
     private val context = itemView.context
-    private val ivEditName = itemView.ivEditName
-    private val tvFileName = itemView.tvFileName
-    private val tvFileId = itemView.tvFileId
+    private val ivEditName = binding.ivEditName
+    private val tvFileName = binding.tvFileName
+    private val tvFileId = binding.tvFileId
     private val textColorNormal = tvFileName.currentTextColor
 
     private var currentModel: OutputFileAdapterModel? = null

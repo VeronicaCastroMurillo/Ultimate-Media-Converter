@@ -4,7 +4,7 @@ import android.view.MotionEvent
 import android.view.View
 import com.github.khangnt.mcp.R
 import com.github.khangnt.mcp.ui.common.*
-import kotlinx.android.synthetic.main.item_selected_file.view.*
+import com.github.khangnt.mcp.databinding.ItemSelectedFileBinding
 import java.io.File
 
 /**
@@ -21,11 +21,13 @@ class ItemFileViewHolder(
         onStartDrag: (ItemFileViewHolder) -> Unit,
         onRemoveFile: (File) -> Unit
 ) : CustomViewHolder<FileModel>(itemView) {
+    private val binding = ItemSelectedFileBinding.bind(itemView)
 
-    private val ivRemoveFile = itemView.ivRemove
-    private val tvFileName = itemView.tvFileName
-    private val tvFileId = itemView.tvFileId
-    private val vDragHandle = itemView.vDragHandle
+
+    private val ivRemoveFile = binding.ivRemove
+    private val tvFileName = binding.tvFileName
+    private val tvFileId = binding.tvFileId
+    private val vDragHandle = binding.vDragHandle
 
     private var currentFile: File? = null
 

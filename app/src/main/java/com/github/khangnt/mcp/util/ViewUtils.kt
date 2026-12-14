@@ -3,10 +3,10 @@ package com.github.khangnt.mcp.util
 import android.content.Context
 import android.content.res.Resources
 import android.os.Build
-import android.support.annotation.StringRes
-import android.support.design.widget.TextInputLayout
-import android.support.v4.app.Fragment
-import android.support.v4.view.ViewCompat
+import androidx.annotation.StringRes
+import com.google.android.material.textfield.TextInputLayout
+import androidx.fragment.app.Fragment
+import androidx.core.view.ViewCompat
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.View

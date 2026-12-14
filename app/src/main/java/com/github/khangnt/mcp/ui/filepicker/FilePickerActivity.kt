@@ -8,8 +8,8 @@ import android.os.Build.VERSION.SDK_INT
 import android.os.Build.VERSION_CODES.LOLLIPOP
 import android.os.Bundle
 import android.os.Environment
-import android.support.v4.app.Fragment
-import android.support.v7.app.AlertDialog
+import androidx.fragment.app.Fragment
+import androidx.appcompat.app.AlertDialog
 import android.text.TextUtils
 import android.view.Menu
 import android.view.MenuItem
@@ -17,7 +17,7 @@ import com.github.khangnt.mcp.R
 import com.github.khangnt.mcp.SingletonInstances
 import com.github.khangnt.mcp.ui.SingleFragmentActivity
 import com.github.khangnt.mcp.util.catchAll
-import kotlinx.android.synthetic.main.activity_file_picker.*
+import com.github.khangnt.mcp.databinding.ActivityFilePickerBinding
 import timber.log.Timber
 import java.io.File
 import java.util.*
@@ -43,6 +43,8 @@ const val FILES_RESULT = "FilePickerActivity:files_result"
 const val DIRECTORY_RESULT = "FilePickerActivity:directory_result"
 
 class FilePickerActivity : SingleFragmentActivity(), FileBrowserFragment.Callbacks {
+    private val binding by lazy { ActivityFilePickerBinding.inflate(layoutInflater) }
+
 
     companion object {
         fun pickFolderIntent(
@@ -90,8 +92,8 @@ class FilePickerActivity : SingleFragmentActivity(), FileBrowserFragment.Callbac
     }
 
     override fun onCreateLayout(savedInstanceState: Bundle?) {
-        setContentView(R.layout.activity_file_picker)
-        setSupportActionBar(toolbar)
+        setContentView(binding.root)
+        setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.setHomeButtonEnabled(true)
 
@@ -104,18 +106,18 @@ class FilePickerActivity : SingleFragmentActivity(), FileBrowserFragment.Callbac
     override fun onFragmentCreated(fragment: Fragment, savedInstanceState: Bundle?) {
         super.onFragmentCreated(fragment, savedInstanceState)
         if (savedInstanceState !== null) {
-            btnSelect.isEnabled = savedInstanceState.getBoolean(KEY_BTN_SELECT_ENABLED)
+            binding.btnSelect.isEnabled = savedInstanceState.getBoolean(KEY_BTN_SELECT_ENABLED)
         } else {
-            btnSelect.isEnabled = false
+            binding.btnSelect.isEnabled = false
         }
 
         val fileBrowserFragment = fragment as FileBrowserFragment
-        pathIndicatorView.onPathClick = { _, directory ->
+        binding.pathIndicatorView.onPathClick = { _, directory ->
             fileBrowserFragment.goto(directory)
         }
 
-        btnCancel.setOnClickListener { finish() }
-        btnSelect.setOnClickListener {
+        binding.btnCancel.setOnClickListener { finish() }
+        binding.btnSelect.setOnClickListener {
             val result = Intent()
             if (isPickFile) {
                 result.putStringArrayListExtra(FILES_RESULT,
@@ -130,13 +132,13 @@ class FilePickerActivity : SingleFragmentActivity(), FileBrowserFragment.Callbac
 
     override fun onSelectFilesChanged(files: List<File>) {
         check(isPickFile)
-        btnSelect.isEnabled = files.size == maxFileCanPick
+        binding.btnSelect.isEnabled = files.size == maxFileCanPick
     }
 
     override fun onCurrentDirectoryChanged(directory: File) {
-        pathIndicatorView.setPath(directory)
+        binding.pathIndicatorView.setPath(directory)
         if (!isPickFile) {
-            btnSelect.isEnabled = catchAll {
+            binding.btnSelect.isEnabled = catchAll {
                 (!ensureReadable || directory.canRead())
                         && (!ensureWritable || directory.canWrite())
             } ?: false
@@ -147,7 +149,7 @@ class FilePickerActivity : SingleFragmentActivity(), FileBrowserFragment.Callbac
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        outState.putBoolean(KEY_BTN_SELECT_ENABLED, btnSelect.isEnabled)
+        outState.putBoolean(KEY_BTN_SELECT_ENABLED, binding.btnSelect.isEnabled)
     }
 
 

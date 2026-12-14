@@ -1,8 +1,8 @@
 package com.github.khangnt.mcp.ui.filepicker
 
 import android.os.Bundle
-import android.support.v7.app.AlertDialog
-import android.support.v7.widget.LinearLayoutManager
+import androidx.appcompat.app.AlertDialog
+import androidx.recyclerview.widget.LinearLayoutManager
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -13,7 +13,8 @@ import com.github.khangnt.mcp.ui.common.MixAdapter
 import com.github.khangnt.mcp.util.getViewModel
 import com.github.khangnt.mcp.util.onTextSizeChanged
 import com.github.khangnt.mcp.util.toast
-import kotlinx.android.synthetic.main.fragment_file_browser.*
+import com.github.khangnt.mcp.databinding.FragmentFileBrowserBinding
+import com.github.khangnt.mcp.util.viewBinding
 import java.io.File
 
 
@@ -22,6 +23,8 @@ private const val KET_START_UP_DIR = "FileBrowserFragment:start_up_directory"
 
 
 class FileBrowserFragment : BaseFragment() {
+    private val binding by viewBinding(FragmentFileBrowserBinding::bind)
+
 
     interface Callbacks {
         fun onSelectFilesChanged(files: List<File>)
@@ -71,17 +74,17 @@ class FileBrowserFragment : BaseFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        with(recyclerViewContainer) {
+        with(binding.recyclerViewContainer) {
             onRefreshListener = { viewModel.reload(); true }
             getRecyclerView().adapter = adapter
             getRecyclerView().layoutManager = LinearLayoutManager(requireContext())
         }
         viewModel.getFileModels().observe {
             adapter.setData(it)
-            recyclerViewContainer.setShowEmptyState(it.isEmpty())
+            binding.recyclerViewContainer.setShowEmptyState(it.isEmpty())
         }
         viewModel.getStatus().observe {
-            recyclerViewContainer.setStatus(it)
+            binding.recyclerViewContainer.setStatus(it)
         }
     }
 

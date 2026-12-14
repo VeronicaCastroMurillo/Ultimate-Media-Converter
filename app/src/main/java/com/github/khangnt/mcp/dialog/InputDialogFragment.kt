@@ -4,10 +4,10 @@ import android.annotation.SuppressLint
 import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
-import android.support.design.widget.TextInputEditText
-import android.support.design.widget.TextInputLayout
-import android.support.v4.app.DialogFragment
-import android.support.v7.app.AlertDialog
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
+import androidx.fragment.app.DialogFragment
+import androidx.appcompat.app.AlertDialog
 import com.github.khangnt.mcp.R
 import com.github.khangnt.mcp.util.onTextChanged
 import kotlin.math.max
@@ -42,8 +42,8 @@ class InputDialogFragment : DialogFragment() {
         arguments?.getInt(ARG_MAX_LINES, 1) ?: 1
     }
 
-    private val textInputLayout by lazy { dialog.findViewById<TextInputLayout>(R.id.textInputLayout) }
-    private val textInputEditText by lazy { dialog.findViewById<TextInputEditText>(R.id.editText) }
+    private val textInputLayout by lazy { requireDialog().findViewById<TextInputLayout>(R.id.textInputLayout) }
+    private val textInputEditText by lazy { requireDialog().findViewById<TextInputEditText>(R.id.editText) }
 
     private lateinit var inputText: String
 
@@ -103,7 +103,7 @@ class InputDialogFragment : DialogFragment() {
         positiveButton.isEnabled = checkInputCallback?.getInputError(this, inputText) == null
     }
 
-    override fun onCancel(dialog: DialogInterface?) {
+    override fun onCancel(dialog: DialogInterface) {
         super.onCancel(dialog)
         getCallbacks().onInputCancelled(this@InputDialogFragment)
     }

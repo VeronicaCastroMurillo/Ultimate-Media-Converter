@@ -2,9 +2,9 @@ package com.github.khangnt.mcp
 
 import android.content.res.Resources
 import android.graphics.drawable.GradientDrawable
-import android.support.annotation.DrawableRes
-import android.support.annotation.IntRange
-import android.support.annotation.StringRes
+import androidx.annotation.DrawableRes
+import androidx.annotation.IntRange
+import androidx.annotation.StringRes
 import com.github.khangnt.mcp.annotation.ConvertType
 import com.github.khangnt.mcp.ui.jobmaker.cmdbuilder.CommandBuilderFragment
 import com.github.khangnt.mcp.ui.jobmaker.cmdbuilder.aac.AacCmdBuilderFragment

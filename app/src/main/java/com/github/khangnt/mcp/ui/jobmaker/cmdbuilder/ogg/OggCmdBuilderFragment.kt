@@ -13,7 +13,8 @@ import com.github.khangnt.mcp.db.job.Job
 import com.github.khangnt.mcp.ui.jobmaker.cmdbuilder.CommandBuilderFragment
 import com.github.khangnt.mcp.ui.jobmaker.cmdbuilder.CommandConfig
 import com.github.khangnt.mcp.util.onSeekBarChanged
-import kotlinx.android.synthetic.main.fragment_convert_ogg.*
+import com.github.khangnt.mcp.databinding.FragmentConvertOggBinding
+import com.github.khangnt.mcp.util.viewBinding
 
 /**
  * Created by Simon Pham on 5/28/18.
@@ -21,6 +22,8 @@ import kotlinx.android.synthetic.main.fragment_convert_ogg.*
  */
 
 class OggCmdBuilderFragment : CommandBuilderFragment() {
+    private val binding by viewBinding(FragmentConvertOggBinding::bind)
+
 
     override fun onCreateView(
             inflater: LayoutInflater,
@@ -30,7 +33,7 @@ class OggCmdBuilderFragment : CommandBuilderFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        sbAudioQuality.onSeekBarChanged { updateQualityText() }
+        binding.sbAudioQuality.onSeekBarChanged { updateQualityText() }
     }
 
     override fun onViewStateRestored(savedInstanceState: Bundle?) {
@@ -40,11 +43,11 @@ class OggCmdBuilderFragment : CommandBuilderFragment() {
 
     @SuppressLint("SetTextI18n")
     private fun updateQualityText() {
-        tvAudioQuality.text = "${sbAudioQuality.progress}"
+        binding.tvAudioQuality.text = "${binding.sbAudioQuality.progress}"
     }
 
     override fun validateConfig(onSuccess: (CommandConfig) -> Unit) {
-        onSuccess(OggCmdConfig(inputFileUris, sbAudioQuality.progress, cbTrimSilence.isChecked))
+        onSuccess(OggCmdConfig(inputFileUris, binding.sbAudioQuality.progress, binding.cbTrimSilence.isChecked))
     }
 }
 

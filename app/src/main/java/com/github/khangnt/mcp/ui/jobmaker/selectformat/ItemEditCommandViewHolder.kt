@@ -6,7 +6,7 @@ import com.github.khangnt.mcp.EditCommand
 import com.github.khangnt.mcp.Gradient
 import com.github.khangnt.mcp.R
 import com.github.khangnt.mcp.ui.common.*
-import kotlinx.android.synthetic.main.item_edit_command.view.*
+import com.github.khangnt.mcp.databinding.ItemEditCommandBinding
 
 /**
  * Created by Khang NT on 5/5/18.
@@ -24,10 +24,12 @@ class ItemEditCommandViewHolder(
         itemView: View,
         onClick: (EditCommandModel) -> Unit
 ) : CustomViewHolder<EditCommandModel>(itemView) {
+    private val binding = ItemEditCommandBinding.bind(itemView)
 
-    private val ivCardBackground = itemView.ivCardBackground
-    private val ivIcon = itemView.ivIcon
-    private val tvLabel = itemView.tvLabel
+
+    private val ivCardBackground = binding.ivCardBackground
+    private val ivIcon = binding.ivIcon
+    private val tvLabel = binding.tvLabel
 
     private var currentModel: EditCommandModel? = null
 

@@ -1,7 +1,7 @@
 package com.github.khangnt.mcp
 
-import android.arch.lifecycle.ViewModel
-import android.arch.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import android.content.Context
 import com.github.khangnt.mcp.ui.filepicker.FileBrowserViewModel
 import com.github.khangnt.mcp.ui.jobmaker.JobMakerViewModel
@@ -17,7 +17,7 @@ import java.lang.IllegalArgumentException
 class ViewModelFactory(private val appContext: Context) : ViewModelProvider.Factory {
 
     @Suppress("UNCHECKED_CAST")
-    override fun <T : ViewModel?> create(modelClass: Class<T>): T = with(modelClass) {
+    override fun <T : ViewModel> create(modelClass: Class<T>): T = with(modelClass) {
         when {
             isAssignableFrom(JobManagerViewModel::class.java) -> JobManagerViewModel(appContext)
             isAssignableFrom(FileBrowserViewModel::class.java) -> FileBrowserViewModel()

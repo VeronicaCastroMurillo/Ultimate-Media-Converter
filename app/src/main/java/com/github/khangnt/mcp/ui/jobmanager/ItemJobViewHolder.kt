@@ -11,10 +11,10 @@ import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Build
 import android.os.StrictMode
-import android.support.v4.content.ContextCompat
-import android.support.v4.provider.DocumentFile
-import android.support.v4.view.ViewCompat
-import android.support.v7.app.AlertDialog
+import androidx.core.content.ContextCompat
+import androidx.documentfile.provider.DocumentFile
+import androidx.core.view.ViewCompat
+import androidx.appcompat.app.AlertDialog
 import android.util.SparseArray
 import android.view.View
 import android.webkit.MimeTypeMap
@@ -31,7 +31,7 @@ import com.github.khangnt.mcp.util.UriUtils
 import com.github.khangnt.mcp.util.catchAll
 import com.github.khangnt.mcp.util.toast
 import com.github.khangnt.mcp.worker.makeWorkingPaths
-import kotlinx.android.synthetic.main.item_job.view.*
+import com.github.khangnt.mcp.databinding.ItemJobBinding
 import java.io.File
 import java.net.URLConnection
 
@@ -59,6 +59,8 @@ private val disabledFileExposedStrictMode by lazy {
 }
 
 class ItemJobViewHolder(itemView: View) : CustomViewHolder<JobModel>(itemView) {
+    private val binding = ItemJobBinding.bind(itemView)
+
 
     companion object {
         private fun jobStatusName(jobStatus: Int): String {
@@ -81,17 +83,17 @@ class ItemJobViewHolder(itemView: View) : CustomViewHolder<JobModel>(itemView) {
 
     private val context = itemView.context
 
-    private val tvOutputFormat = itemView.tvOutputFormat
-    private val tvJobTitle = itemView.tvJobTitle
-    private val tvJobStatus = itemView.tvJobStatus
-    private val tvJobLocation = itemView.tvJobLocation
-    private val ivDeleteJob = itemView.ivCancelJob
-    private val buttonLayout = itemView.buttonLayout
-    private val ivLogs = itemView.ivLogs
-    private val ivShare = itemView.ivShare
-    private val ivOpen = itemView.ivOpen
-    private val ivOpenFolder = itemView.ivOpenFolder
-    private val ivDeleteFile = itemView.ivDeleteFile
+    private val tvOutputFormat = binding.tvOutputFormat
+    private val tvJobTitle = binding.tvJobTitle
+    private val tvJobStatus = binding.tvJobStatus
+    private val tvJobLocation = binding.tvJobLocation
+    private val ivDeleteJob = binding.ivCancelJob
+    private val buttonLayout = binding.buttonLayout
+    private val ivLogs = binding.ivLogs
+    private val ivShare = binding.ivShare
+    private val ivOpen = binding.ivOpen
+    private val ivOpenFolder = binding.ivOpenFolder
+    private val ivDeleteFile = binding.ivDeleteFile
 
     private var currentJob: Job? = null
 
@@ -273,7 +275,7 @@ class ItemJobViewHolder(itemView: View) : CustomViewHolder<JobModel>(itemView) {
     }
 
     private fun getOutputFormatAlias(outputFormat: String): String {
-        val outputFmtUpperCase = outputFormat.toUpperCase()
+        val outputFmtUpperCase = outputFormat.uppercase()
         return when (outputFmtUpperCase) {
             "MATROSKA" -> "MKV"
             "WEBVTT" -> "WVTT"

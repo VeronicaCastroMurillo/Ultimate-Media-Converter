@@ -2,7 +2,7 @@ package com.github.khangnt.mcp.ui.jobmaker
 
 import android.annotation.SuppressLint
 import android.os.Bundle
-import android.support.v4.app.Fragment
+import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -18,10 +18,13 @@ import com.github.khangnt.mcp.util.disableInHalfSecond
 import com.github.khangnt.mcp.util.getViewModel
 import com.github.khangnt.mcp.util.invisible
 import com.github.khangnt.mcp.util.visible
-import kotlinx.android.synthetic.main.fragment_job_maker.*
+import com.github.khangnt.mcp.databinding.FragmentJobMakerBinding
+import com.github.khangnt.mcp.util.viewBinding
 
 
 class JobMakerFragment : BaseFragment() {
+    private val binding by viewBinding(FragmentJobMakerBinding::bind)
+
 
     /** Get shared view model via host activity **/
     private val jobMakerViewModel by lazy { requireActivity().getViewModel<JobMakerViewModel>() }
@@ -55,72 +58,72 @@ class JobMakerFragment : BaseFragment() {
             preventButtonClickToFast()
         }
 
-        ivBack.setOnClickListener {
+        binding.ivBack.setOnClickListener {
             jobMakerViewModel.setCurrentStep(currentStep - 1)
             preventButtonClickToFast()
         }
-        ivNext.setOnClickListener {
+        binding.ivNext.setOnClickListener {
             jobMakerViewModel.requestVisible()
             (childFragmentManager.findFragmentById(R.id.fragmentContainer) as? StepFragment)
                     ?.onGoToNextStep()
             preventButtonClickToFast()
         }
-        peakArea.setOnClickListener {
+        binding.peakArea.setOnClickListener {
             jobMakerViewModel.requestVisible()
         }
     }
 
     private fun preventButtonClickToFast() {
-        if (ivBack.isEnabled) {
-            ivBack.disableInHalfSecond()
+        if (binding.ivBack.isEnabled) {
+            binding.ivBack.disableInHalfSecond()
         }
-        ivNext.disableInHalfSecond()
+        binding.ivNext.disableInHalfSecond()
     }
 
     private fun showNumberSelectedFileTitle() {
-        tvTitle.text = resources.getQuantityString(R.plurals.num_selected_file,
+        binding.tvTitle.text = resources.getQuantityString(R.plurals.num_selected_file,
                 nSelectedFiles, nSelectedFiles)
     }
 
     @SuppressLint("SetTextI18n")
     private fun showStep(step: Int, reverseAnim: Boolean) {
-        stepIndicator.setStep(step)
+        binding.stepIndicator.setStep(step)
         when (step) {
             STEP_SELECT_FILES -> {
-                ivBack.visible()
-                ivBack.alpha = 0.3f
-                ivBack.isEnabled = false
+                binding.ivBack.visible()
+                binding.ivBack.alpha = 0.3f
+                binding.ivBack.isEnabled = false
             }
-            STEP_ADVERTISEMENT -> ivBack.invisible()
+            STEP_ADVERTISEMENT -> binding.ivBack.invisible()
             else -> {
-                ivBack.visible()
-                ivBack.alpha = 1f
-                ivBack.isEnabled = true
+                binding.ivBack.visible()
+                binding.ivBack.alpha = 1f
+                binding.ivBack.isEnabled = true
             }
         }
         val tag = "step-$step"
         when (step) {
             JobMakerViewModel.STEP_SELECT_FILES -> {
                 showNumberSelectedFileTitle()
-                ivNext.visible()
+                binding.ivNext.visible()
                 showFragment(tag, reverseAnim) { SelectedFilesFragment() }
             }
             JobMakerViewModel.STEP_CHOOSE_COMMAND -> {
                 showNumberSelectedFileTitle()
-                ivNext.invisible()
+                binding.ivNext.invisible()
                 showFragment(tag, reverseAnim) { ChooseCommandFragment() }
             }
             JobMakerViewModel.STEP_CONFIGURE_COMMAND -> {
-                tvTitle.text = jobMakerViewModel.getSelectCommand().getTitle(resources)
-                ivNext.visible()
+                binding.tvTitle.text = jobMakerViewModel.getSelectCommand().getTitle(resources)
+                binding.ivNext.visible()
                 showFragment(tag, reverseAnim) { ConfigureCommandFragment() }
             }
             JobMakerViewModel.STEP_CHOOSE_OUTPUT_FOLDER_AND_REVIEW -> {
-                tvTitle.text = getString(R.string.title_configure_output)
+                binding.tvTitle.text = getString(R.string.title_configure_output)
                 showFragment(tag, reverseAnim) { ChooseOutputFragment() }
             }
             JobMakerViewModel.STEP_ADVERTISEMENT -> {
-                tvTitle.text = getString(R.string.title_create_job_success)
+                binding.tvTitle.text = getString(R.string.title_create_job_success)
                 showFragment(tag, reverseAnim) { AdvertiseFragment() }
             }
         }

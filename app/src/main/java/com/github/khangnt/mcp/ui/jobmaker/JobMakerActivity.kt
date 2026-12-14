@@ -4,7 +4,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.os.Environment.getExternalStorageDirectory
-import android.support.design.widget.BottomSheetBehavior
+import com.google.android.material.bottomsheet.BottomSheetBehavior
 import android.view.Menu
 import android.view.MenuItem
 import com.github.khangnt.mcp.R
@@ -15,7 +15,7 @@ import com.github.khangnt.mcp.ui.jobmaker.JobMakerViewModel.Companion.STEP_CHOOS
 import com.github.khangnt.mcp.util.catchAll
 import com.github.khangnt.mcp.util.doOnPreDraw
 import com.github.khangnt.mcp.util.toast
-import kotlinx.android.synthetic.main.activity_job_maker.*
+import com.github.khangnt.mcp.databinding.ActivityJobMakerBinding
 import java.io.File
 
 /**
@@ -24,11 +24,16 @@ import java.io.File
  */
 
 class JobMakerActivity : BaseActivity(), FileBrowserFragment.Callbacks {
+    private val binding by lazy { ActivityJobMakerBinding.inflate(layoutInflater) }
+
 
     private val TIME_INTERVAL = 2000
     private var mBackPressed: Long = 0
 
-    private val bottomSheetBehavior by lazy { catchAll { BottomSheetBehavior.from(bottomSheetArea) } }
+    // bottomSheetArea only exists in the portrait layout
+    private val bottomSheetBehavior by lazy {
+        catchAll { binding.bottomSheetArea?.let { BottomSheetBehavior.from(it) } }
+    }
     private val fileBrowserFragment by lazy {
         supportFragmentManager.findFragmentById(R.id.fileBrowserContainer) as FileBrowserFragment
     }
@@ -37,9 +42,9 @@ class JobMakerActivity : BaseActivity(), FileBrowserFragment.Callbacks {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_job_maker)
+        setContentView(binding.root)
 
-        setSupportActionBar(toolbar)
+        setSupportActionBar(binding.toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.setHomeButtonEnabled(true)
 
@@ -52,10 +57,10 @@ class JobMakerActivity : BaseActivity(), FileBrowserFragment.Callbacks {
                     .commit()
         }
 
-        pathIndicatorView.onPathClick = { _, path -> fileBrowserFragment.goto(path) }
+        binding.pathIndicatorView.onPathClick = { _, path -> fileBrowserFragment.goto(path) }
 
         bottomSheetBehavior?.let {
-            bottomSheetArea?.doOnPreDraw {
+            binding.bottomSheetArea?.doOnPreDraw {
                 it.peekHeight += resources.getDimensionPixelOffset(R.dimen.margin_small)
             }
             if (savedInstanceState != null) {
@@ -84,7 +89,7 @@ class JobMakerActivity : BaseActivity(), FileBrowserFragment.Callbacks {
     }
 
     override fun onCurrentDirectoryChanged(directory: File) {
-        pathIndicatorView.setPath(directory)
+        binding.pathIndicatorView.setPath(directory)
     }
 
     override fun allowChangeSelectedFile(): Boolean {

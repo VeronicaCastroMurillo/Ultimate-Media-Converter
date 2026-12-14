@@ -3,7 +3,7 @@ package com.github.khangnt.mcp.ui.common
 import android.view.View
 import android.widget.TextView
 import com.github.khangnt.mcp.R
-import kotlinx.android.synthetic.main.item_header.view.*
+import com.github.khangnt.mcp.databinding.ItemHeaderBinding
 
 /**
  * Created by Khang NT on 1/5/18.
@@ -16,7 +16,9 @@ class HeaderModel(val header: String) : AdapterModel, HasIdLong {
 }
 
 class ItemHeaderViewHolder(itemView: View) : CustomViewHolder<HeaderModel>(itemView) {
-    private val tvHeader: TextView = itemView.tvHeader
+    private val binding = ItemHeaderBinding.bind(itemView)
+
+    private val tvHeader: TextView = binding.tvHeader
 
     override fun bind(model: HeaderModel, pos: Int) {
         tvHeader.text = model.header

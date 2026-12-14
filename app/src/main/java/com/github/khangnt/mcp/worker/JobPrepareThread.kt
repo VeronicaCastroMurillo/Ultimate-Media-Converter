@@ -16,6 +16,7 @@ import com.liulishuo.filedownloader.model.FileDownloadStatus
 import timber.log.Timber
 import java.io.BufferedOutputStream
 import java.io.File
+import java.io.FileNotFoundException
 import java.lang.Exception
 
 private const val DOWNLOAD_TASK_UPDATE_INTERVAL = 500
@@ -53,14 +54,15 @@ class JobPrepareThread(
         val inputs = job.command.inputs
         inputs.forEachIndexed { index, input ->
             val inputUri = Uri.parse(input)
-            when (inputUri.scheme?.toLowerCase()) {
+            when (inputUri.scheme?.lowercase()) {
                 ContentResolver.SCHEME_CONTENT -> {
                     // content:// can't be recognized by any ffmpeg protocol
                     val inputCopyTo = makeInputTempFile(jobTempDir!!, index)
                     Timber.d("Copy input $index to $inputCopyTo")
                     updateJob(statusDetail = "Copying input $index", block = true)
                     try {
-                        contentResolver.openInputStream(inputUri).use { inputStream ->
+                        (contentResolver.openInputStream(inputUri)
+                                ?: throw FileNotFoundException("Can't open $inputUri")).use { inputStream ->
                             val outputStream = contentResolver.openOutputStream(Uri.fromFile(inputCopyTo))
                             BufferedOutputStream(outputStream).use { bufferedOutputStream ->
                                 inputStream.copyTo(bufferedOutputStream)

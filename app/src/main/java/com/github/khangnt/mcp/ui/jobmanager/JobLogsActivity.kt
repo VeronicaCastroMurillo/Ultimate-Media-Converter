@@ -3,7 +3,7 @@ package com.github.khangnt.mcp.ui.jobmanager
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.support.v7.app.AlertDialog
+import androidx.appcompat.app.AlertDialog
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
@@ -17,7 +17,7 @@ import io.reactivex.Observable
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.disposables.Disposable
 import io.reactivex.schedulers.Schedulers
-import kotlinx.android.synthetic.main.activity_job_logs.*
+import com.github.khangnt.mcp.databinding.ActivityJobLogsBinding
 import timber.log.Timber
 
 
@@ -25,6 +25,8 @@ private const val EXTRA_JOB_ID = "JobLogsActivity:jobId"
 private const val EXTRA_JOB_TITLE = "JobLogsActivity:jobTitle"
 
 class JobLogsActivity : BaseActivity() {
+    private val binding by lazy { ActivityJobLogsBinding.inflate(layoutInflater) }
+
 
     companion object {
         fun launch(context: Context, jobId: Long, jobTitle: String) {
@@ -40,9 +42,9 @@ class JobLogsActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_job_logs)
+        setContentView(binding.root)
 
-        setSupportActionBar(toolbar)
+        setSupportActionBar(binding.toolbar)
         supportActionBar?.setHomeButtonEnabled(true)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.setDisplayShowTitleEnabled(false)
@@ -52,8 +54,8 @@ class JobLogsActivity : BaseActivity() {
         val jobTitleExtra = intent.getStringExtra(EXTRA_JOB_TITLE) ?: ""
         setJobInfo(jobIdExtra, jobTitleExtra)
 
-        swipeRefreshLayout.setOnRefreshListener(this::reload)
-        tvJobTitle.setOnClickListener { switchJob() }
+        binding.swipeRefreshLayout.setOnRefreshListener(this::reload)
+        binding.tvJobTitle.setOnClickListener { switchJob() }
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -75,7 +77,7 @@ class JobLogsActivity : BaseActivity() {
     }
 
     private fun setRefreshing(isRefreshing: Boolean) {
-        swipeRefreshLayout.post { swipeRefreshLayout.isRefreshing = isRefreshing }
+        binding.swipeRefreshLayout.post { binding.swipeRefreshLayout.isRefreshing = isRefreshing }
     }
 
     private fun setJobInfo(jobId: Long, jobTitle: String) {
@@ -83,7 +85,7 @@ class JobLogsActivity : BaseActivity() {
 
         this.jobId = jobId
         this.jobTitle = jobTitle
-        tvJobTitle.text = jobTitle
+        binding.tvJobTitle.text = jobTitle
         reload()
     }
 
@@ -106,26 +108,26 @@ class JobLogsActivity : BaseActivity() {
                 .observeOn(AndroidSchedulers.mainThread())
                 .doFinally { setRefreshing(false) }
                 .subscribe({ text ->
-                    tvLogs.clearFocus()
-                    tvLogs.text = text
-                    tvErrorMessage.visibility = View.GONE
+                    binding.tvLogs.clearFocus()
+                    binding.tvLogs.text = text
+                    binding.tvErrorMessage.visibility = View.GONE
                 }, { error ->
                     Timber.d(error, "Error when load log of job $jobId")
-                    tvLogs.text = null
-                    tvErrorMessage.text = error.message
-                    tvErrorMessage.visibility = View.VISIBLE
+                    binding.tvLogs.text = null
+                    binding.tvErrorMessage.text = error.message
+                    binding.tvErrorMessage.visibility = View.VISIBLE
                 })
                 .disposeOnDestroyed()
     }
 
     private fun switchJob() {
-        tvJobTitle.isEnabled = false // prevent use click when loading job list
+        binding.tvJobTitle.isEnabled = false // prevent use click when loading job list
 
         val selected = arrayOf(0)
         SingletonInstances.getJobRepository()
                 .getJobsByStatus(JobStatus.RUNNING, JobStatus.COMPLETED, JobStatus.FAILED)
                 .observeOn(AndroidSchedulers.mainThread())
-                .doFinally { tvJobTitle.isEnabled = true }
+                .doFinally { binding.tvJobTitle.isEnabled = true }
                 .subscribe ({ jobList ->
                     val selectOptions = Array(jobList.size, { index -> jobList[index].title})
                     selected[0] = jobList.indexOfFirst { it.id == jobId }

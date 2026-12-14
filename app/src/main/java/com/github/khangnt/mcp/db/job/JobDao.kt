@@ -1,6 +1,6 @@
 package com.github.khangnt.mcp.db.job
 
-import android.arch.persistence.room.*
+import androidx.room.*
 import com.github.khangnt.mcp.annotation.JobStatus.*
 import io.reactivex.Flowable
 import io.reactivex.Single

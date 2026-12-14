@@ -5,7 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
-import android.support.v4.provider.DocumentFile
+import androidx.documentfile.provider.DocumentFile
 import com.github.khangnt.mcp.BuildConfig
 import com.github.khangnt.mcp.annotation.JobStatus
 import com.github.khangnt.mcp.db.job.Job
@@ -55,7 +55,8 @@ class JobWorkerManager(
             sharedPreferences.successJobsCount += 1
         }
 
-        val intent = Intent(ACTION_JOB_DONE)
+        // only this app listens (receiver is registered as not exported)
+        val intent = Intent(ACTION_JOB_DONE).setPackage(appContext.packageName)
         intent.putExtra(EXTRA_JOB_ID, job.id)
         intent.putExtra(EXTRA_JOB_STATUS, job.status)
         intent.putExtra(EXTRA_JOB_OUTPUT, job.command.output)

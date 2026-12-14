@@ -9,8 +9,8 @@ import android.content.Intent.*
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.support.v4.provider.DocumentFile
-import android.support.v7.app.AlertDialog
+import androidx.documentfile.provider.DocumentFile
+import androidx.appcompat.app.AlertDialog
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -25,8 +25,7 @@ import com.github.khangnt.mcp.ui.jobmaker.JobMakerViewModel
 import com.github.khangnt.mcp.ui.jobmaker.StepFragment
 import com.github.khangnt.mcp.ui.jobmaker.cmdbuilder.CommandConfig
 import com.github.khangnt.mcp.util.*
-import io.fabric.sdk.android.services.network.HttpRequest.post
-import kotlinx.android.synthetic.main.fragment_choose_output.*
+import com.github.khangnt.mcp.databinding.FragmentChooseOutputBinding
 import java.io.File
 import kotlin.concurrent.thread
 
@@ -38,6 +37,8 @@ import kotlin.concurrent.thread
 
 class ChooseOutputFragment : StepFragment(), InputDialogFragment.Callbacks,
         InputDialogFragment.CheckInputCallback {
+    private val binding by viewBinding(FragmentChooseOutputBinding::bind)
+
 
     companion object {
         private const val RC_PICK_DOCUMENT_TREE = 2
@@ -81,7 +82,7 @@ class ChooseOutputFragment : StepFragment(), InputDialogFragment.Callbacks,
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        edOutputPath.setOnClickListener {
+        binding.edOutputPath.setOnClickListener {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                 val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
                         .putExtra("android.content.extra.SHOW_ADVANCED", true)
@@ -96,15 +97,15 @@ class ChooseOutputFragment : StepFragment(), InputDialogFragment.Callbacks,
         }
 
 
-        recyclerView.adapter = adapter
+        binding.recyclerView.adapter = adapter
 
         chooseOutputViewModel.getProcessingStatus().observe { processing ->
             if (processing) {
-                progressBar.visible()
-                recyclerView.invisible()
+                binding.progressBar.visible()
+                binding.recyclerView.invisible()
             } else {
-                progressBar.gone()
-                recyclerView.visible()
+                binding.progressBar.gone()
+                binding.recyclerView.visible()
             }
         }
 
@@ -118,8 +119,8 @@ class ChooseOutputFragment : StepFragment(), InputDialogFragment.Callbacks,
     }
 
     private fun updateOutputPathAsync(outputFolderUri: Uri) {
-        edOutputPath.isEnabled = false
-        val weakRef = edOutputPath.toWeakRef()
+        binding.edOutputPath.isEnabled = false
+        val weakRef = binding.edOutputPath.toWeakRef()
         thread {
             val path = catchAll { UriUtils.getDirectoryPathFromUri(outputFolderUri) }
             weakRef.get()?.let { edOutputPath ->
@@ -146,7 +147,7 @@ class ChooseOutputFragment : StepFragment(), InputDialogFragment.Callbacks,
             }
             RC_PICK_DOCUMENT_TREE -> {
                 // >= LOLLIPOP only
-                val uri = data!!.data
+                val uri = data?.data ?: return
                 val takeFlags = data.flags and
                         (FLAG_GRANT_READ_URI_PERMISSION or FLAG_GRANT_WRITE_URI_PERMISSION)
                 if (data.flags and FLAG_GRANT_PERSISTABLE_URI_PERMISSION
@@ -174,10 +175,10 @@ class ChooseOutputFragment : StepFragment(), InputDialogFragment.Callbacks,
         val createFinalOutput: (fileName: String) -> CommandConfig.FinalOutput
         val outputFolderUri = checkNotNull(chooseOutputViewModel.getOutputFolderUri().value)
         if (outputFolderUri.scheme == ContentResolver.SCHEME_CONTENT) {
-            val documentFile = DocumentFile.fromTreeUri(requireContext(),
-                    outputFolderUri)
+            val documentFile = checkNotNull(DocumentFile.fromTreeUri(requireContext(),
+                    outputFolderUri))
             createFinalOutput = { fileName ->
-                val file = documentFile.createFile(null, fileName)
+                val file = documentFile.createFile("application/octet-stream", fileName)
                 if (file == null) {
                     toast(R.string.error_can_not_create_output_file)
                     throw IllegalStateException()

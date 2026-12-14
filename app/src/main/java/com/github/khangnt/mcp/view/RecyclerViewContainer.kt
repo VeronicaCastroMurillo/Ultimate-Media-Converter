@@ -1,17 +1,17 @@
 package com.github.khangnt.mcp.view
 
 import android.content.Context
-import android.support.annotation.MainThread
-import android.support.design.widget.CoordinatorLayout
-import android.support.design.widget.Snackbar
-import android.support.v7.widget.RecyclerView
+import androidx.annotation.MainThread
+import androidx.coordinatorlayout.widget.CoordinatorLayout
+import com.google.android.material.snackbar.Snackbar
+import androidx.recyclerview.widget.RecyclerView
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
 import com.github.khangnt.mcp.R
 import com.github.khangnt.mcp.getKnownReasonOf
 import com.github.khangnt.mcp.ui.common.Status
-import kotlinx.android.synthetic.main.view_recyclerview_container.view.*
+import com.github.khangnt.mcp.databinding.ViewRecyclerviewContainerBinding
 
 class RecyclerViewContainer @JvmOverloads constructor(
         context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
@@ -28,14 +28,15 @@ class RecyclerViewContainer @JvmOverloads constructor(
         if (idleStatusPending) {
             idleStatusPending = false
             setRefreshing(false)
-            messageTv.text = emptyText
-            reloadButton.visibility = View.VISIBLE
+            binding.messageTv.text = emptyText
+            binding.reloadButton.visibility = View.VISIBLE
         }
     }
 
+    // <merge> layout: inflate attaches its children directly to this view
+    private val binding = ViewRecyclerviewContainerBinding.inflate(LayoutInflater.from(context), this)
+
     init {
-        LayoutInflater.from(context).inflate(
-                R.layout.view_recyclerview_container, this, true)
         if (attrs != null) {
             val ta = context.theme.obtainStyledAttributes(attrs, R.styleable.RecyclerViewContainer,
                     defStyleAttr, 0)
@@ -46,9 +47,9 @@ class RecyclerViewContainer @JvmOverloads constructor(
                         R.styleable.RecyclerViewContainer_rv_paddingHorizontal, 0)
                 val rvClipToPadding = ta.getBoolean(
                         R.styleable.RecyclerViewContainer_rv_clipToPadding, false)
-                recyclerView.setPadding(rvPaddingHorizontal, rvPaddingVertical, rvPaddingHorizontal,
+                binding.recyclerView.setPadding(rvPaddingHorizontal, rvPaddingVertical, rvPaddingHorizontal,
                         rvPaddingVertical)
-                recyclerView.clipToPadding = rvClipToPadding
+                binding.recyclerView.clipToPadding = rvClipToPadding
 
                 showReloadOnEmpty = ta.getBoolean(R.styleable.RecyclerViewContainer_rv_showReloadOnEmpty,
                         true)
@@ -58,27 +59,27 @@ class RecyclerViewContainer @JvmOverloads constructor(
                 ta.recycle()
             }
         }
-        swipeRefreshLayout.setColorSchemeResources(R.color.red, R.color.green,
+        binding.swipeRefreshLayout.setColorSchemeResources(R.color.red, R.color.green,
                 R.color.yellow, R.color.blue)
-        swipeRefreshLayout.setOnRefreshListener {
+        binding.swipeRefreshLayout.setOnRefreshListener {
             if (!onRefreshListener.invoke()) setRefreshing(false)
         }
-        reloadButton.setOnClickListener {
+        binding.reloadButton.setOnClickListener {
             if (onRefreshListener.invoke()) setRefreshing(true)
         }
     }
 
     fun setSwipeRefreshEnabled(enabled: Boolean) {
-        swipeRefreshLayout.isEnabled = enabled
+        binding.swipeRefreshLayout.isEnabled = enabled
     }
 
-    fun getRecyclerView(): RecyclerView = recyclerView
+    fun getRecyclerView(): RecyclerView = binding.recyclerView
 
     fun setShowEmptyState(show: Boolean) {
         if (show) {
-            emptyStateLayout.visibility = View.VISIBLE
+            binding.emptyStateLayout.visibility = View.VISIBLE
         } else {
-            emptyStateLayout.visibility = View.GONE
+            binding.emptyStateLayout.visibility = View.GONE
         }
     }
 
@@ -88,22 +89,22 @@ class RecyclerViewContainer @JvmOverloads constructor(
             Status.Idle -> {
                 postDelayed(updateIdleStatusRunnable, 100)
                 if (!showReloadOnEmpty) {
-                    reloadButton.visibility = View.GONE
+                    binding.reloadButton.visibility = View.GONE
                 }
             }
             Status.Loading -> {
                 setRefreshing(true)
-                messageTv.text = loadingText
-                reloadButton.visibility = View.GONE
+                binding.messageTv.text = loadingText
+                binding.reloadButton.visibility = View.GONE
             }
             is Status.Error -> {
                 val errorMessage = getKnownReasonOf(status.throwable, context,
                         "${status.throwable.message}")
                 setRefreshing(false)
-                messageTv.text = errorMessage
-                reloadButton.visibility = View.VISIBLE
+                binding.messageTv.text = errorMessage
+                binding.reloadButton.visibility = View.VISIBLE
 
-                if (!status.handled && emptyStateLayout.visibility == View.GONE) {
+                if (!status.handled && binding.emptyStateLayout.visibility == View.GONE) {
                     Snackbar.make(this, errorMessage, Snackbar.LENGTH_LONG).show()
                 }
                 status.handled = true
@@ -113,8 +114,8 @@ class RecyclerViewContainer @JvmOverloads constructor(
 
     @MainThread
     private fun setRefreshing(refreshing: Boolean) {
-        if (swipeRefreshLayout.isRefreshing != refreshing) {
-            swipeRefreshLayout.isRefreshing = refreshing
+        if (binding.swipeRefreshLayout.isRefreshing != refreshing) {
+            binding.swipeRefreshLayout.isRefreshing = refreshing
         }
     }
 

@@ -8,7 +8,7 @@ import com.github.khangnt.mcp.ui.common.*
 import io.reactivex.Observable
 import io.reactivex.android.schedulers.AndroidSchedulers
 import io.reactivex.disposables.Disposable
-import kotlinx.android.synthetic.main.item_header.view.*
+import com.github.khangnt.mcp.databinding.ItemHeaderBinding
 import timber.log.Timber
 
 /**
@@ -25,7 +25,9 @@ data class LiveHeaderModel(
 
 @SuppressLint("SetTextI18n")
 class ItemLiveHeaderViewHolder(itemView: View) : CustomViewHolder<LiveHeaderModel>(itemView) {
-    private val tvHeader: TextView = itemView.tvHeader
+    private val binding = ItemHeaderBinding.bind(itemView)
+
+    private val tvHeader: TextView = binding.tvHeader
     private var disposable: Disposable? = null
 
     override fun bind(model: LiveHeaderModel, pos: Int) {

@@ -1,17 +1,17 @@
 package com.github.khangnt.mcp.util
 
-import android.arch.lifecycle.ViewModel
-import android.arch.lifecycle.ViewModelProviders
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.os.Looper
-import android.support.v4.app.Fragment
-import android.support.v4.app.FragmentActivity
-import android.support.v4.provider.DocumentFile
-import android.support.v7.app.AlertDialog
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentActivity
+import androidx.documentfile.provider.DocumentFile
+import androidx.appcompat.app.AlertDialog
 import android.text.TextUtils
 import android.view.ViewGroup
 import android.webkit.WebView
@@ -170,7 +170,7 @@ fun Context.checkFileExists(folderUri: Uri, fileName: String): Uri? {
         return File(folderUri.path, fileName).let { if (it.exists()) Uri.fromFile(it) else null }
     } else catchAll {
         val documentTree = DocumentFile.fromTreeUri(this, folderUri)
-        documentTree.findFile(fileName).uri
+        documentTree?.findFile(fileName)?.uri
     }
 }
 
@@ -192,13 +192,13 @@ fun checkMainThread(method: String) {
 }
 
 inline fun <reified T : ViewModel> FragmentActivity.getViewModel(key: String? = null): T {
-    return ViewModelProviders.of(this, SingletonInstances.getViewModelFactory()).run {
+    return ViewModelProvider(this, SingletonInstances.getViewModelFactory()).run {
         key?.let { get(it, T::class.java) } ?: get(T::class.java)
     }
 }
 
 inline fun <reified T : ViewModel> Fragment.getViewModel(key: String? = null): T {
-    return ViewModelProviders.of(this, SingletonInstances.getViewModelFactory()).run {
+    return ViewModelProvider(this, SingletonInstances.getViewModelFactory()).run {
         key?.let { get(it, T::class.java) } ?: get(T::class.java)
     }
 }

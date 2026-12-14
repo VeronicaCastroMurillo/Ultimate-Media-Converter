@@ -12,7 +12,8 @@ import com.github.khangnt.mcp.db.job.Job
 import com.github.khangnt.mcp.ui.jobmaker.cmdbuilder.CommandBuilderFragment
 import com.github.khangnt.mcp.ui.jobmaker.cmdbuilder.CommandConfig
 import com.github.khangnt.mcp.util.onSeekBarChanged
-import kotlinx.android.synthetic.main.fragment_convert_flac.*
+import com.github.khangnt.mcp.databinding.FragmentConvertFlacBinding
+import com.github.khangnt.mcp.util.viewBinding
 
 /**
  * Created by Khang NT on 4/10/18.
@@ -20,6 +21,8 @@ import kotlinx.android.synthetic.main.fragment_convert_flac.*
  */
 
 class FlacCmdBuilderFragment : CommandBuilderFragment() {
+    private val binding by viewBinding(FragmentConvertFlacBinding::bind)
+
 
     override fun onCreateView(
             inflater: LayoutInflater,
@@ -29,7 +32,7 @@ class FlacCmdBuilderFragment : CommandBuilderFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        sbCompressionLevel.onSeekBarChanged { updateQualityText() }
+        binding.sbCompressionLevel.onSeekBarChanged { updateQualityText() }
     }
 
     override fun onViewStateRestored(savedInstanceState: Bundle?) {
@@ -39,11 +42,11 @@ class FlacCmdBuilderFragment : CommandBuilderFragment() {
 
     @SuppressLint("SetTextI18n")
     private fun updateQualityText() {
-        tvCompressionLevel.text = "${sbCompressionLevel.progress}"
+        binding.tvCompressionLevel.text = "${binding.sbCompressionLevel.progress}"
     }
 
     override fun validateConfig(onSuccess: (CommandConfig) -> Unit) {
-        onSuccess(FlacCmdConfig(inputFileUris, sbCompressionLevel.progress, cbTrimSilence.isChecked))
+        onSuccess(FlacCmdConfig(inputFileUris, binding.sbCompressionLevel.progress, binding.cbTrimSilence.isChecked))
     }
 }
 

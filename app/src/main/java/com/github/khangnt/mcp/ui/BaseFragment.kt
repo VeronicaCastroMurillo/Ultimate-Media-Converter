@@ -1,11 +1,10 @@
 package com.github.khangnt.mcp.ui
 
-import android.app.Activity
-import android.arch.lifecycle.LiveData
-import android.arch.lifecycle.Observer
-import android.support.v7.app.ActionBar
-import android.support.v7.app.AppCompatActivity
-import android.support.v7.widget.Toolbar
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.Observer
+import androidx.appcompat.app.ActionBar
+import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.Toolbar
 import timber.log.Timber
 
 
@@ -21,7 +20,7 @@ abstract class BaseFragment : RxFragment() {
      * when the back button is pressed. If multiple BaseFragments are visible in a single activity,
      * there is no guarantee on which fragment will get the callback first.
      * @return Whether or not this event was consumed. If false, the activity will handle the event.
-     * @see Activity.onBackPressed
+     * @see BaseActivity.consumeBackPress
      */
     open fun onBackPressed(): Boolean {
         return false

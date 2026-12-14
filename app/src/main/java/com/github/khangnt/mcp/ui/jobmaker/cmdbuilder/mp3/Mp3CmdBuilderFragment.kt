@@ -18,7 +18,8 @@ import com.github.khangnt.mcp.util.gone
 import com.github.khangnt.mcp.util.onItemSelected
 import com.github.khangnt.mcp.util.onSeekBarChanged
 import com.github.khangnt.mcp.util.visible
-import kotlinx.android.synthetic.main.fragment_convert_mp3.*
+import com.github.khangnt.mcp.databinding.FragmentConvertMp3Binding
+import com.github.khangnt.mcp.util.viewBinding
 import java.lang.IllegalStateException
 
 /**
@@ -27,6 +28,8 @@ import java.lang.IllegalStateException
  */
 
 class Mp3CmdBuilderFragment : CommandBuilderFragment() {
+    private val binding by viewBinding(FragmentConvertMp3Binding::bind)
+
 
     companion object {
         // https://trac.ffmpeg.org/wiki/Encode/MP3
@@ -50,22 +53,22 @@ class Mp3CmdBuilderFragment : CommandBuilderFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        sbQualityLame.max = VBR_MAX
-        sbQualityLame.progress = VBR_MAX
-        sbQualityShine.max = CBR_MAX - CBR_MIN
-        sbQualityShine.progress = CBR_RECOMMEND - CBR_MIN
+        binding.sbQualityLame.max = VBR_MAX
+        binding.sbQualityLame.progress = VBR_MAX
+        binding.sbQualityShine.max = CBR_MAX - CBR_MIN
+        binding.sbQualityShine.progress = CBR_RECOMMEND - CBR_MIN
 
-        sbQualityLame.onSeekBarChanged { updateQualityText() }
-        sbQualityShine.onSeekBarChanged { updateQualityText() }
-        spinnerEncoder.onItemSelected { position ->
+        binding.sbQualityLame.onSeekBarChanged { updateQualityText() }
+        binding.sbQualityShine.onSeekBarChanged { updateQualityText() }
+        binding.spinnerEncoder.onItemSelected { position ->
             when (position) {
                 0 -> { // libMp3lame
-                    sbQualityLame.visible()
-                    sbQualityShine.gone()
+                    binding.sbQualityLame.visible()
+                    binding.sbQualityShine.gone()
                 }
                 1 -> { // libShine
-                    sbQualityShine.visible()
-                    sbQualityLame.gone()
+                    binding.sbQualityShine.visible()
+                    binding.sbQualityLame.gone()
                 }
             }
             updateQualityText()
@@ -75,22 +78,22 @@ class Mp3CmdBuilderFragment : CommandBuilderFragment() {
 
     @SuppressLint("SetTextI18n")
     private fun updateQualityText() {
-        if (spinnerEncoder.selectedItemPosition == 0 && sbQualityLame.progress <= 9) {
-            tvQualityValue.text = "${libMp3LameQuality[VBR_MAX - sbQualityLame.progress]} kbps"
+        if (binding.spinnerEncoder.selectedItemPosition == 0 && binding.sbQualityLame.progress <= 9) {
+            binding.tvQualityValue.text = "${libMp3LameQuality[VBR_MAX - binding.sbQualityLame.progress]} kbps"
         } else {
-            tvQualityValue.text = "${sbQualityShine.progress + CBR_MIN} kbps"
+            binding.tvQualityValue.text = "${binding.sbQualityShine.progress + CBR_MIN} kbps"
         }
     }
 
     override fun validateConfig(onSuccess: (CommandConfig) -> Unit) {
-        if (spinnerEncoder.selectedItemPosition == 0) {
+        if (binding.spinnerEncoder.selectedItemPosition == 0) {
             val encoder = Encoders.LIBMP3LAME
-            val quality = VBR_MAX - sbQualityLame.progress
-            onSuccess(Mp3CmdConfig(inputFileUris, encoder, QualityType.VBR, quality, cbTrimSilence.isChecked))
+            val quality = VBR_MAX - binding.sbQualityLame.progress
+            onSuccess(Mp3CmdConfig(inputFileUris, encoder, QualityType.VBR, quality, binding.cbTrimSilence.isChecked))
         } else {
             val encoder = Encoders.LIBSHINE
-            val quality = CBR_MIN + sbQualityShine.progress
-            onSuccess(Mp3CmdConfig(inputFileUris, encoder, QualityType.CBR, quality, cbTrimSilence.isChecked))
+            val quality = CBR_MIN + binding.sbQualityShine.progress
+            onSuccess(Mp3CmdConfig(inputFileUris, encoder, QualityType.CBR, quality, binding.cbTrimSilence.isChecked))
         }
     }
 }

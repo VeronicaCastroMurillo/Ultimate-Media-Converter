@@ -7,7 +7,8 @@ import android.view.ViewGroup
 import com.github.khangnt.mcp.R
 import com.github.khangnt.mcp.ui.MainActivity.Companion.openJobManagerIntent
 import com.github.khangnt.mcp.util.getViewModel
-import kotlinx.android.synthetic.main.fragment_create_job_success.*
+import com.github.khangnt.mcp.databinding.FragmentCreateJobSuccessBinding
+import com.github.khangnt.mcp.util.viewBinding
 
 /**
  * Created by Khang NT on 4/11/18.
@@ -15,6 +16,8 @@ import kotlinx.android.synthetic.main.fragment_create_job_success.*
  */
 
 class AdvertiseFragment : StepFragment() {
+    private val binding by viewBinding(FragmentCreateJobSuccessBinding::bind)
+
 
     /** Get shared view model via host activity **/
     private val jobMakerViewModel by lazy { requireActivity().getViewModel<JobMakerViewModel>() }
@@ -33,11 +36,11 @@ class AdvertiseFragment : StepFragment() {
 //- Button: Convert other files (go to step 1)
 //- Button: View job manager
 //"""
-        btnContinue.setOnClickListener {
+        binding.btnContinue.setOnClickListener {
             onGoToNextStep()
         }
 
-        btnExit.setOnClickListener {
+        binding.btnExit.setOnClickListener {
             activity!!.finish()
             openJobManagerIntent(it.context)
         }

@@ -1,6 +1,6 @@
 buildscript {
     repositories {
-        jcenter()
+        mavenCentral()
     }
     dependencies {
         classpath 'com.google.apis:google-api-services-androidpublisher:v2-rev54-1.23.0'

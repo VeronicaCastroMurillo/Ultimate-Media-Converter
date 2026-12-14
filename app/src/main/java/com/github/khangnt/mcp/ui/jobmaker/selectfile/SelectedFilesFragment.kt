@@ -1,8 +1,8 @@
 package com.github.khangnt.mcp.ui.jobmaker.selectfile
 
 import android.os.Bundle
-import android.support.v7.widget.RecyclerView
-import android.support.v7.widget.helper.ItemTouchHelper
+import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.ItemTouchHelper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -12,7 +12,8 @@ import com.github.khangnt.mcp.ui.jobmaker.JobMakerViewModel
 import com.github.khangnt.mcp.ui.jobmaker.StepFragment
 import com.github.khangnt.mcp.util.getViewModel
 import com.github.khangnt.mcp.util.toast
-import kotlinx.android.synthetic.main.fragment_selected_files.*
+import com.github.khangnt.mcp.databinding.FragmentSelectedFilesBinding
+import com.github.khangnt.mcp.util.viewBinding
 
 /**
  * Created by Khang NT on 4/6/18.
@@ -20,6 +21,8 @@ import kotlinx.android.synthetic.main.fragment_selected_files.*
  */
 
 class SelectedFilesFragment : StepFragment() {
+    private val binding by viewBinding(FragmentSelectedFilesBinding::bind)
+
 
     /** Get shared view model via host activity **/
     private val jobMakerViewModel by lazy { requireActivity().getViewModel<JobMakerViewModel>() }
@@ -44,12 +47,12 @@ class SelectedFilesFragment : StepFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        recyclerView.adapter = adapter
-        itemTouchHelper.attachToRecyclerView(recyclerView)
+        binding.recyclerView.adapter = adapter
+        itemTouchHelper.attachToRecyclerView(binding.recyclerView)
 
         jobMakerViewModel.getSelectedFiles().observe { selectedFiles ->
             adapter.setData(selectedFiles.map { FileModel(it) })
-            tvEmptyMessage.visibility = if (selectedFiles.isEmpty()) View.VISIBLE else View.GONE
+            binding.tvEmptyMessage.visibility = if (selectedFiles.isEmpty()) View.VISIBLE else View.GONE
         }
     }
 
@@ -70,7 +73,7 @@ class SelectedFilesFragment : StepFragment() {
 
         override fun isLongPressDragEnabled(): Boolean = false
 
-        override fun onSwiped(viewHolder: RecyclerView.ViewHolder?, direction: Int) = Unit
+        override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) = Unit
 
         override fun getMovementFlags(
                 recyclerView: RecyclerView,
@@ -80,7 +83,7 @@ class SelectedFilesFragment : StepFragment() {
         }
 
         override fun onMove(
-                recyclerView: RecyclerView?,
+                recyclerView: RecyclerView,
                 viewHolder: RecyclerView.ViewHolder,
                 target: RecyclerView.ViewHolder
         ): Boolean {
@@ -92,7 +95,7 @@ class SelectedFilesFragment : StepFragment() {
             return true
         }
 
-        override fun clearView(recyclerView: RecyclerView?, viewHolder: RecyclerView.ViewHolder?) {
+        override fun clearView(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder) {
             super.clearView(recyclerView, viewHolder)
             // update selected files
             if (dragFrom != -1 && dragTo != -1 && dragFrom != dragTo) {

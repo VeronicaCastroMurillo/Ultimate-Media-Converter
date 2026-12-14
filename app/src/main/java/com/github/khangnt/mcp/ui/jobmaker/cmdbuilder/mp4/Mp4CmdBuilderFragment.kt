@@ -10,7 +10,8 @@ import com.github.khangnt.mcp.db.job.Command
 import com.github.khangnt.mcp.db.job.Job
 import com.github.khangnt.mcp.ui.jobmaker.cmdbuilder.CommandBuilderFragment
 import com.github.khangnt.mcp.ui.jobmaker.cmdbuilder.CommandConfig
-import kotlinx.android.synthetic.main.fragment_convert_mp4.*
+import com.github.khangnt.mcp.databinding.FragmentConvertMp4Binding
+import com.github.khangnt.mcp.util.viewBinding
 
 /**
  * Created by Khang NT on 4/10/18.
@@ -18,6 +19,8 @@ import kotlinx.android.synthetic.main.fragment_convert_mp4.*
  */
 
 class Mp4CmdBuilderFragment : CommandBuilderFragment() {
+    private val binding by viewBinding(FragmentConvertMp4Binding::bind)
+
 
     companion object {
         // https://trac.ffmpeg.org/wiki/Encode/MPEG-4
@@ -34,11 +37,11 @@ class Mp4CmdBuilderFragment : CommandBuilderFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        spinnerVideoQuality.setSelection(1)
+        binding.spinnerVideoQuality.setSelection(1)
     }
 
     override fun validateConfig(onSuccess: (CommandConfig) -> Unit) {
-        onSuccess(Mp4CmdConfig(inputFileUris, mp4VideoQuality[spinnerVideoQuality.selectedItemPosition]))
+        onSuccess(Mp4CmdConfig(inputFileUris, mp4VideoQuality[binding.spinnerVideoQuality.selectedItemPosition]))
     }
 }
 

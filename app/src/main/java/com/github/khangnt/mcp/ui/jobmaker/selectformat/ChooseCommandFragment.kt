@@ -1,7 +1,7 @@
 package com.github.khangnt.mcp.ui.jobmaker.selectformat
 
 import android.os.Bundle
-import android.support.v7.widget.GridLayoutManager
+import androidx.recyclerview.widget.GridLayoutManager
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -18,7 +18,8 @@ import com.github.khangnt.mcp.ui.jobmaker.StepFragment
 import com.github.khangnt.mcp.ui.jobmaker.selectoutput.ChooseOutputViewModel
 import com.github.khangnt.mcp.util.getViewModel
 import com.github.khangnt.mcp.util.toast
-import kotlinx.android.synthetic.main.fragment_choose_command.*
+import com.github.khangnt.mcp.databinding.FragmentChooseCommandBinding
+import com.github.khangnt.mcp.util.viewBinding
 
 /**
  * Created by Khang NT on 4/7/18.
@@ -26,6 +27,8 @@ import kotlinx.android.synthetic.main.fragment_choose_command.*
  */
 
 class ChooseCommandFragment : StepFragment() {
+    private val binding by viewBinding(FragmentChooseCommandBinding::bind)
+
 
     /** Get shared view model via host activity **/
     private val jobMakerViewModel by lazy { requireActivity().getViewModel<JobMakerViewModel>() }
@@ -57,7 +60,7 @@ class ChooseCommandFragment : StepFragment() {
         ItemOffsetDecoration(view.context)
                 .setHorizontalSpace(R.dimen.margin_normal)
                 .setVerticalSpace(R.dimen.margin_small)
-                .applyTo(recyclerView)
+                .applyTo(binding.recyclerView)
         val spanCount = resources.getInteger(R.integer.spanCount)
         val lm = GridLayoutManager(view.context, spanCount)
         lm.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
@@ -69,8 +72,8 @@ class ChooseCommandFragment : StepFragment() {
                 }
             }
         }
-        recyclerView.layoutManager = lm
-        recyclerView.adapter = adapter
+        binding.recyclerView.layoutManager = lm
+        binding.recyclerView.adapter = adapter
 
         jobMakerViewModel.getSelectedFiles().observe {
             adapter.setData(makeAdapterData(it.size))

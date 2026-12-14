@@ -12,7 +12,8 @@ import com.github.khangnt.mcp.db.job.Job
 import com.github.khangnt.mcp.ui.jobmaker.cmdbuilder.CommandBuilderFragment
 import com.github.khangnt.mcp.ui.jobmaker.cmdbuilder.CommandConfig
 import com.github.khangnt.mcp.util.onSeekBarChanged
-import kotlinx.android.synthetic.main.fragment_convert_aac.*
+import com.github.khangnt.mcp.databinding.FragmentConvertAacBinding
+import com.github.khangnt.mcp.util.viewBinding
 
 /**
  * Created by Khang NT on 4/10/18.
@@ -20,6 +21,8 @@ import kotlinx.android.synthetic.main.fragment_convert_aac.*
  */
 
 class AacCmdBuilderFragment : CommandBuilderFragment() {
+    private val binding by viewBinding(FragmentConvertAacBinding::bind)
+
 
     companion object {
         private const val CBR_MIN = 45  // 45 kbps
@@ -35,9 +38,9 @@ class AacCmdBuilderFragment : CommandBuilderFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        sbQuality.max = CBR_MAX - CBR_MIN
-        sbQuality.progress = CBR_RECOMMEND - CBR_MIN
-        sbQuality.onSeekBarChanged { updateQualityText() }
+        binding.sbQuality.max = CBR_MAX - CBR_MIN
+        binding.sbQuality.progress = CBR_RECOMMEND - CBR_MIN
+        binding.sbQuality.onSeekBarChanged { updateQualityText() }
     }
 
     override fun onViewStateRestored(savedInstanceState: Bundle?) {
@@ -47,11 +50,11 @@ class AacCmdBuilderFragment : CommandBuilderFragment() {
 
     @SuppressLint("SetTextI18n")
     private fun updateQualityText() {
-        tvQualityValue.text = "${sbQuality.progress + CBR_MIN} kbps"
+        binding.tvQualityValue.text = "${binding.sbQuality.progress + CBR_MIN} kbps"
     }
 
     override fun validateConfig(onSuccess: (CommandConfig) -> Unit) {
-        onSuccess(AacCmdConfig(inputFileUris, CBR_MIN + sbQuality.progress, cbTrimSilence.isChecked))
+        onSuccess(AacCmdConfig(inputFileUris, CBR_MIN + binding.sbQuality.progress, binding.cbTrimSilence.isChecked))
     }
 }
 

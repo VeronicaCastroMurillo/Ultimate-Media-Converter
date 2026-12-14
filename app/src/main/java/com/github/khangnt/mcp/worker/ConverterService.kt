@@ -5,11 +5,15 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
 import android.os.PowerManager
-import android.support.annotation.MainThread
-import android.support.v4.app.NotificationCompat
+import androidx.annotation.MainThread
+import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
 import com.github.khangnt.mcp.BuildConfig
 import com.github.khangnt.mcp.CONVERTER_NOTIFICATION_ID
 import com.github.khangnt.mcp.R
@@ -84,8 +88,10 @@ private fun Bundle.toJob(): Job? {
 class ConverterService : Service() {
     companion object {
         fun startForeground(appContext: Context) {
-            appContext.startService(Intent(appContext, ConverterService::class.java)
-                    .setAction(ACTION_START_FOREGROUND))
+            // onStartCommand always calls startForeground, as startForegroundService requires
+            ContextCompat.startForegroundService(appContext,
+                    Intent(appContext, ConverterService::class.java)
+                            .setAction(ACTION_START_FOREGROUND))
         }
 
         fun stopForeground(appContext: Context) {
@@ -144,7 +150,7 @@ class ConverterService : Service() {
                         // don't add job without write external storage permission granted
                         val pendingIntent = PendingIntent.getService(this,
                                 pendingAddJobIntentCode++, intent.cloneFilter().putExtras(intent),
-                                PendingIntent.FLAG_ONE_SHOT)
+                                PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_IMMUTABLE)
                         startActivity(Intent(this, PermissionTransparentActivity::class.java)
                                 .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                 .putExtra(EXTRA_PENDING_INTENT, pendingIntent))
@@ -193,7 +199,8 @@ class ConverterService : Service() {
     private fun goToForeground(force: Boolean = false) {
         if (!inForeground || force) {
             inForeground = true
-            startForeground(CONVERTER_NOTIFICATION_ID, notificationBuilder.build())
+            ServiceCompat.startForeground(this, CONVERTER_NOTIFICATION_ID,
+                    notificationBuilder.build(), foregroundServiceType())
         }
         if (!serviceWakeLock.isHeld) {
             serviceWakeLock.acquire()
@@ -204,11 +211,20 @@ class ConverterService : Service() {
     private fun stopForeground() {
         if (inForeground) {
             inForeground = false
-            stopForeground(true)
+            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         }
         if (serviceWakeLock.isHeld) {
             serviceWakeLock.release()
         }
+    }
+
+    // must be one of the types declared on the service in AndroidManifest.xml
+    private fun foregroundServiceType(): Int = when {
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM ->
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ->
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+        else -> 0
     }
 
 }

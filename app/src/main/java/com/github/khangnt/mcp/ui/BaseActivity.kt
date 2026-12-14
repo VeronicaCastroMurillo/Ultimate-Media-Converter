@@ -1,15 +1,16 @@
 package com.github.khangnt.mcp.ui
 
-import android.arch.lifecycle.LiveData
-import android.arch.lifecycle.Observer
-import android.arch.lifecycle.ViewModel
-import android.arch.lifecycle.ViewModelProviders
-import android.support.design.widget.Snackbar
-import android.support.v4.app.Fragment
+import android.os.Bundle
+import androidx.activity.OnBackPressedCallback
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.Observer
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import com.google.android.material.snackbar.Snackbar
+import androidx.fragment.app.Fragment
 import android.view.View
 import com.github.khangnt.mcp.SingletonInstances
 import timber.log.Timber
-import java.util.Collections.emptyList
 
 
 /**
@@ -23,17 +24,24 @@ abstract class BaseActivity: RxAppCompatActivity() {
         return true
     }
 
-    override fun onBackPressed() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // Since Android 16 (target SDK 36) onBackPressed() is no longer called for back gestures
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() = handleBackPress()
+        })
+    }
+
+    private fun handleBackPress() {
         Timber.v("onBackPressed")
 
-        val fragments: List<Fragment> = supportFragmentManager.fragments ?: emptyList()
+        val fragments: List<Fragment> = supportFragmentManager.fragments
         if (fragments.any { fragment -> fragment is BaseFragment && fragment.onBackPressed()}) {
             // BaseFragment consumed back press event
             return
         }
 
         if (!consumeBackPress()) {
-            super.onBackPressed()
             finish()
         }
     }
@@ -49,7 +57,7 @@ abstract class BaseActivity: RxAppCompatActivity() {
     }
 
     protected inline fun <reified T : ViewModel> getViewModel(key: String? = null): T {
-        return ViewModelProviders.of(this, SingletonInstances.getViewModelFactory()).run {
+        return ViewModelProvider(this, SingletonInstances.getViewModelFactory()).run {
             key?.let { get(it, T::class.java) } ?: get(T::class.java)
         }
     }

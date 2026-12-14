@@ -3,8 +3,8 @@ package com.github.khangnt.mcp.ui.jobmanager
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
-import android.support.v7.graphics.drawable.DrawerArrowDrawable
-import android.support.v7.widget.GridLayoutManager
+import androidx.appcompat.graphics.drawable.DrawerArrowDrawable
+import androidx.recyclerview.widget.GridLayoutManager
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -20,7 +20,8 @@ import com.github.khangnt.mcp.ui.decorator.ItemOffsetDecoration
 import com.github.khangnt.mcp.ui.jobmaker.JobMakerActivity
 import com.github.khangnt.mcp.util.getSpanCount
 import com.github.khangnt.mcp.util.getViewModel
-import kotlinx.android.synthetic.main.fragment_job_manager.*
+import com.github.khangnt.mcp.databinding.FragmentJobManagerBinding
+import com.github.khangnt.mcp.util.viewBinding
 import java.util.*
 
 /**
@@ -29,6 +30,8 @@ import java.util.*
  */
 
 class JobManagerFragment : BaseFragment() {
+    private val binding by viewBinding(FragmentJobManagerBinding::bind)
+
 
     private val viewModel by lazy { getViewModel<JobManagerViewModel>() }
     private val adapter: MixAdapter by lazy {
@@ -61,13 +64,13 @@ class JobManagerFragment : BaseFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        collapsingToolbar.title = getString(R.string.nav_job_manager)
+        binding.collapsingToolbar.title = getString(R.string.nav_job_manager)
         val gradient = Gradient.values()[Random().nextInt(Gradient.values().size)]
-        collapsingToolbar.contentScrim = gradient.getDrawable()
-        collapsingToolbar.statusBarScrim = gradient.getDrawable()
-        val scrollRange by lazy { appBarLayout.totalScrollRange }
-        val drawable = toolbar.getTag(R.id.toolbar_slide_drawable) as DrawerArrowDrawable
-        appBarLayout.addOnOffsetChangedListener { _, offset ->
+        binding.collapsingToolbar.contentScrim = gradient.getDrawable()
+        binding.collapsingToolbar.statusBarScrim = gradient.getDrawable()
+        val scrollRange by lazy { binding.appBarLayout.totalScrollRange }
+        val drawable = binding.toolbar.getTag(R.id.toolbar_slide_drawable) as DrawerArrowDrawable
+        binding.appBarLayout.addOnOffsetChangedListener { _, offset ->
             if (scrollRange + offset == 0) {
                 drawable.color = Color.WHITE
             } else if (offset == 0) {
@@ -76,7 +79,7 @@ class JobManagerFragment : BaseFragment() {
         }
 
 
-        with(recyclerViewContainer) {
+        with(binding.recyclerViewContainer) {
             onRefreshListener = { viewModel.reload(); true }
             ItemOffsetDecoration(context!!)
                     .setHorizontalSpace(R.dimen.margin_normal)
@@ -98,13 +101,13 @@ class JobManagerFragment : BaseFragment() {
         }
         viewModel.getAdapterModel().observe { adapterModels ->
             adapter.setData(adapterModels)
-            recyclerViewContainer.setShowEmptyState(adapterModels.isEmpty())
+            binding.recyclerViewContainer.setShowEmptyState(adapterModels.isEmpty())
         }
         viewModel.getStatus().observe { status ->
-            recyclerViewContainer.setStatus(status)
+            binding.recyclerViewContainer.setStatus(status)
         }
 
-        createJobFab.setOnClickListener {
+        binding.createJobFab.setOnClickListener {
             startActivity(Intent(requireContext(), JobMakerActivity::class.java))
         }
     }

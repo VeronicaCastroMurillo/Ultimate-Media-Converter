@@ -3,7 +3,7 @@ package com.github.khangnt.mcp.ui.filepicker
 import android.view.View
 import com.github.khangnt.mcp.R
 import com.github.khangnt.mcp.ui.common.*
-import kotlinx.android.synthetic.main.item_path_indicator.view.*
+import com.github.khangnt.mcp.databinding.ItemPathIndicatorBinding
 import java.io.File
 
 /**
@@ -21,7 +21,9 @@ class PathIndicatorViewHolder(
         itemView: View,
         private val onClick: (model: PathIndicatorModel) -> Unit
 ) : CustomViewHolder<PathIndicatorModel>(itemView) {
-    private val tvPathIndicator = itemView.tvPathIndicator
+    private val binding = ItemPathIndicatorBinding.bind(itemView)
+
+    private val tvPathIndicator = binding.tvPathIndicator
     private var model: PathIndicatorModel? = null
 
     init {

@@ -59,7 +59,7 @@ class JobWorkerThread(
         logFile = catchAll(printLog = true) { workingPaths.getLogFileOfJob(job.id) }
 
         val commandResolver = try {
-            CommandResolver.resolve(appContext, jobTempDir!!, workingPaths.ffmpegPath, job.command)
+            CommandResolver.resolve(appContext, jobTempDir!!, job.command)
         } catch (resolveCommandError: Throwable) {
             onError(resolveCommandError, "Init failed: ${resolveCommandError.message}")
             return
@@ -260,7 +260,7 @@ class JobWorkerThread(
                         Timber.d(line)
                         catchAll<Unit>(printLog = true) {
                             if (fileSize < MAX_LOG_FILE_SIZE) {
-                                logFileOutputStream?.appendln(line)
+                                logFileOutputStream?.appendLine(line)
                             } else {
                                 skippedLine++
                             }
@@ -269,7 +269,7 @@ class JobWorkerThread(
                 }
             }
             if (skippedLine > 0) {
-                logFileOutputStream?.appendln("[...]\n$skippedLine lines was skipped\n[...]\n$lastLine")
+                logFileOutputStream?.appendLine("[...]\n$skippedLine lines was skipped\n[...]\n$lastLine")
             }
             logFileOutputStream.closeQuietly()
             RunningJobStatus.postUpdate("")

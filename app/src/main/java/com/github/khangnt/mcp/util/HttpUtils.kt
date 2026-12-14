@@ -27,12 +27,12 @@ fun String.get(): Single<String> {
             }
 
             override fun onResponse(call: Call, response: Response) {
-                if (response.code() / 100 == 2) {
-                    response.use { emitter.onSuccess(response.body()!!.string()) }
+                if (response.code / 100 == 2) {
+                    response.use { emitter.onSuccess(response.body!!.string()) }
                 } else {
                     emitter.onError(HttpResponseCodeException(
-                            code = response.code(), statusMessage = response.message(),
-                            errorBody = response.body()?.string() ?: ""
+                            code = response.code, statusMessage = response.message,
+                            errorBody = response.body?.string() ?: ""
                     ))
                 }
             }
@@ -57,7 +57,7 @@ fun String.get(): Single<String> {
 //                    var total: Long = 0
 //                    try {
 //                        FileOutputStream(path).use { fileOs ->
-//                            response.body()!!.byteStream().use { respIs ->
+//                            response.body!!.byteStream().use { respIs ->
 //                                copy(respIs, fileOs)
 //                            }
 //                        }

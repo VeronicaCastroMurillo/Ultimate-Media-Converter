@@ -28,6 +28,9 @@
     <string name="privacy_policy">Privacy policy</string>
     <string name="app_version_format">Version %s</string>
     <string name="permission_not_granted">Permission denied, action was cancelled</string>
+    <string name="all_files_access_title">Allow access to your files</string>
+    <string name="all_files_access_message">Media Converter needs \"All files access\" to browse your media files and save converted files to the folder you choose.</string>
+    <string name="all_files_access_open_settings">Open settings</string>
     <string name="job_output_location">Location: %s</string>
     <string name="share_file_subject">Sharing File…</string>
     <string name="share_chooser">Share to</string>

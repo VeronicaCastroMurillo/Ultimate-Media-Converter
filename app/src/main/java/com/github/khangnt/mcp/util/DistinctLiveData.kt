@@ -1,6 +1,6 @@
 package com.github.khangnt.mcp.util
 
-import android.arch.lifecycle.MutableLiveData
+import androidx.lifecycle.MutableLiveData
 
 /**
  * Created by Khang NT on 3/29/18.

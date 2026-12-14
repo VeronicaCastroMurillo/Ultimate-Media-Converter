@@ -1,10 +1,10 @@
 package com.github.khangnt.mcp
 
 import android.content.Context
-import com.crashlytics.android.Crashlytics
 import com.github.khangnt.mcp.exception.HttpResponseCodeException
 import com.liulishuo.filedownloader.exception.FileDownloadHttpException
 import com.liulishuo.filedownloader.exception.FileDownloadOutOfSpaceException
+import timber.log.Timber
 import java.io.EOFException
 import java.io.InterruptedIOException
 import java.lang.ClassCastException
@@ -60,8 +60,8 @@ private fun inWhiteList(error: Throwable): Boolean =
 
 fun reportNonFatal(throwable: Throwable, where: String, message: String? = null) {
     if (!BuildConfig.DEBUG && !inWhiteList(throwable)) {
-        Crashlytics.setString("where", "Non-fatal at '$where': ${message ?: throwable.message}")
-        Crashlytics.logException(throwable)
+        // Crashlytics (Fabric) was shut down; plug a crash reporter in here if one is added.
+        Timber.e(throwable, "Non-fatal at '%s': %s", where, message ?: throwable.message)
     }
 }
 

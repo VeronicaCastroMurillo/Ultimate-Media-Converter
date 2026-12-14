@@ -2,19 +2,16 @@ package com.github.khangnt.mcp.worker
 
 import android.content.Context
 import android.net.Uri
-import com.github.khangnt.mcp.FFMPEG_FILE
-import com.github.khangnt.mcp.FFMPEG_SIZE_FILE
+import com.github.khangnt.mcp.APP_FILE_FOLDER
+import com.github.khangnt.mcp.FFMPEG_LIB_FILE
 import com.github.khangnt.mcp.FFMPEG_TEMP_OUTPUT_FILE
+import com.github.khangnt.mcp.LEGACY_FFMPEG_FILE
 import com.github.khangnt.mcp.exception.FFmpegBinaryPrepareException
 import com.github.khangnt.mcp.db.job.Command
 import com.github.khangnt.mcp.util.catchAll
 import com.github.khangnt.mcp.util.escapeSingleQuote
-import timber.log.Timber
-import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileNotFoundException
-import java.io.InputStreamReader
-import java.lang.StringBuilder
 
 /**
  * Created by Khang NT on 1/1/18.
@@ -33,17 +30,16 @@ data class CommandResolver(
         fun resolve(
                 context: Context,
                 jobTempDir: File,
-                ffmpegPath: File,
                 command: Command
         ): CommandResolver {
 
-            val ffmpegPathResolved = FFmpegPathResolver.resolvePath(context, ffmpegPath)
+            val ffmpegPathResolved = FFmpegPathResolver.resolvePath(context)
             val execCommandBuilder = StringBuilder(ffmpegPathResolved.toString())
 
             command.inputs.forEachIndexed { index, input ->
                 execCommandBuilder.append(" -i")
                 val uri = Uri.parse(input)
-                when (uri.scheme?.toLowerCase()) {
+                when (uri.scheme?.lowercase()) {
                     "file" -> execCommandBuilder.append(" '${formatFileUri(uri)}'")
                     "content", "http", "https" -> {
                         val preparedInput = makeInputTempFile(jobTempDir, index)
@@ -80,47 +76,28 @@ data class CommandResolver(
         }
 
         private fun formatFileUri(uri: Uri): String {
-            return "file://${uri.path.escapeSingleQuote()}"
+            return "file://${uri.path.orEmpty().escapeSingleQuote()}"
         }
     }
 
 }
 
 object FFmpegPathResolver {
-    private val globalLock = Any()
 
     /**
-     * Copy FFmpeg binary from "assets" if not exists
+     * FFmpeg is packaged as lib/<abi>/libffmpeg.so and extracted to nativeLibraryDir at install
+     * time (legacy jniLibs packaging). Since Android 10 that is the only app location a binary
+     * may be executed from; copying it to app storage and calling setExecutable no longer works.
      */
     @Throws(FFmpegBinaryPrepareException::class)
-    fun resolvePath(context: Context, ffmpegPath: File): File {
-        synchronized(globalLock) {
-            try {
-                val assetManager = context.assets
-                val ffmpegSize = InputStreamReader(assetManager.open(FFMPEG_SIZE_FILE))
-                        .use { it.readText().trim() }
-                        .toLongOrNull()
-                if (!ffmpegPath.exists() || ffmpegPath.length() != ffmpegSize) {
-                    Timber.d("Start copying FFmpeg to: $ffmpegPath")
-                    assetManager.open(FFMPEG_FILE).use { inputStream ->
-                        val copyTo = context.contentResolver.openOutputStream(Uri.fromFile(ffmpegPath))
-                        BufferedOutputStream(copyTo).use { bufferedOutputStream ->
-                            inputStream.copyTo(bufferedOutputStream)
-                        }
-                    }
-                    Timber.d("Successfully copy FFmpeg binary to: $ffmpegPath")
-                }
-            } catch (error: Throwable) {
-                throw FFmpegBinaryPrepareException("Copy ffmpeg failed", error)
-            }
-            if (ffmpegPath.canExecute() ||
-                    catchAll(printLog = true) { ffmpegPath.setExecutable(true) } == true) {
-                Timber.d("Grant executable permission success on $ffmpegPath")
-                return ffmpegPath
-            } else {
-                throw FFmpegBinaryPrepareException("Can't grant executable permission on: $ffmpegPath", null)
-            }
+    fun resolvePath(context: Context): File {
+        val ffmpegPath = File(context.applicationInfo.nativeLibraryDir, FFMPEG_LIB_FILE)
+        if (!ffmpegPath.exists()) {
+            throw FFmpegBinaryPrepareException("FFmpeg binary not found: $ffmpegPath", null)
         }
+        // remove the copy left in app storage by versions that extracted ffmpeg from assets
+        catchAll { File(context.getDir(APP_FILE_FOLDER, Context.MODE_PRIVATE), LEGACY_FFMPEG_FILE).delete() }
+        return ffmpegPath
     }
 
 }

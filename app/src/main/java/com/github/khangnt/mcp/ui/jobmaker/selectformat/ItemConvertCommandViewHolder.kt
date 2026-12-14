@@ -6,7 +6,7 @@ import com.github.khangnt.mcp.ConvertCommand
 import com.github.khangnt.mcp.Gradient
 import com.github.khangnt.mcp.R
 import com.github.khangnt.mcp.ui.common.*
-import kotlinx.android.synthetic.main.item_convert_command.view.*
+import com.github.khangnt.mcp.databinding.ItemConvertCommandBinding
 
 /**
  * Created by Khang NT on 5/5/18.
@@ -24,9 +24,11 @@ class ItemConvertCommandViewHolder(
         itemView: View,
         onClick: (ConvertCommandModel) -> Unit
 ) : CustomViewHolder<ConvertCommandModel>(itemView) {
+    private val binding = ItemConvertCommandBinding.bind(itemView)
 
-    private val ivCardBackground = itemView.ivCardBackground
-    private val tvShortName = itemView.tvShortName
+
+    private val ivCardBackground = binding.ivCardBackground
+    private val tvShortName = binding.tvShortName
 
     private var currentModel: ConvertCommandModel? = null
 

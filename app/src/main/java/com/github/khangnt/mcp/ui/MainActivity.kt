@@ -3,14 +3,18 @@ package com.github.khangnt.mcp.ui
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.Manifest
 import android.content.IntentFilter
+import android.os.Build
 import android.os.Bundle
-import android.support.design.widget.NavigationView
-import android.support.v4.app.Fragment
-import android.support.v4.widget.DrawerLayout
-import android.support.v7.app.ActionBarDrawerToggle
-import android.support.v7.app.AlertDialog
-import android.support.v7.widget.Toolbar
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import com.google.android.material.navigation.NavigationView
+import androidx.fragment.app.Fragment
+import androidx.drawerlayout.widget.DrawerLayout
+import androidx.appcompat.app.ActionBarDrawerToggle
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.widget.Toolbar
 import android.view.Gravity
 import android.view.MenuItem
 import com.github.khangnt.mcp.BuildConfig
@@ -20,14 +24,16 @@ import com.github.khangnt.mcp.SingletonInstances
 import com.github.khangnt.mcp.SingletonInstances.Companion.getSharedPrefs
 import com.github.khangnt.mcp.annotation.JobStatus
 import com.github.khangnt.mcp.ui.jobmanager.JobManagerFragment
+import com.github.khangnt.mcp.util.allFilesAccessSettingsIntent
 import com.github.khangnt.mcp.util.appPermissions
 import com.github.khangnt.mcp.util.hasWriteStoragePermission
 import com.github.khangnt.mcp.util.openPlayStore
+import com.github.khangnt.mcp.util.storageAccessUsesSettingsScreen
 import com.github.khangnt.mcp.util.viewChangelog
 import com.github.khangnt.mcp.worker.ACTION_JOB_DONE
 import com.github.khangnt.mcp.worker.EXTRA_JOB_ID
 import com.github.khangnt.mcp.worker.EXTRA_JOB_STATUS
-import kotlinx.android.synthetic.main.activity_main.*
+import com.github.khangnt.mcp.databinding.ActivityMainBinding
 import timber.log.Timber
 import java.lang.IllegalArgumentException
 import java.util.concurrent.TimeUnit.*
@@ -36,6 +42,8 @@ private const val EXTRA_OPEN_JOB_MANAGER = "EXTRA:openJobManager"
 private const val KEY_SELECTED_FRAGMENT = "MainActivity:selectedFragment"
 
 class MainActivity : SingleFragmentActivity(), NavigationView.OnNavigationItemSelectedListener {
+    private val binding by lazy { ActivityMainBinding.inflate(layoutInflater) }
+
 
     companion object {
         fun openJobManagerIntent(context: Context): Intent {
@@ -50,13 +58,16 @@ class MainActivity : SingleFragmentActivity(), NavigationView.OnNavigationItemSe
     private val jobStatusChangedReceiver = JobStatusChangedReceiver()
     private var currentDrawerListener: DrawerLayout.DrawerListener? = null
 
-    override fun onCreateLayout(savedInstanceState: Bundle?) {
-        setContentView(R.layout.activity_main)
-        navigationView.setNavigationItemSelectedListener(this)
+    // results are not checked: features re-check permissions when they need them
+    private val requestPermissions =
+            registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { }
 
-        if (!hasWriteStoragePermission(this)) {
-            // request permission without checking result
-            requestPermissions(appPermissions, 0)
+    override fun onCreateLayout(savedInstanceState: Bundle?) {
+        setContentView(binding.root)
+        binding.navigationView.setNavigationItemSelectedListener(this)
+
+        if (savedInstanceState == null) {
+            requestStartupPermissions()
         }
 
         val sharedPrefs = SingletonInstances.getSharedPrefs()
@@ -65,6 +76,31 @@ class MainActivity : SingleFragmentActivity(), NavigationView.OnNavigationItemSe
             sharedPrefs.lastKnownVersionCode = BuildConfig.VERSION_CODE
         }
 
+    }
+
+    private fun requestStartupPermissions() {
+        val runtimePermissions = mutableListOf<String>()
+        if (!hasWriteStoragePermission(this)) {
+            if (storageAccessUsesSettingsScreen) {
+                AlertDialog.Builder(this)
+                        .setTitle(R.string.all_files_access_title)
+                        .setMessage(R.string.all_files_access_message)
+                        .setPositiveButton(R.string.all_files_access_open_settings) { _, _ ->
+                            startActivity(allFilesAccessSettingsIntent(this))
+                        }
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show()
+            } else {
+                runtimePermissions += appPermissions
+            }
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            // the converter's foreground service notification is hidden without it
+            runtimePermissions += Manifest.permission.POST_NOTIFICATIONS
+        }
+        if (runtimePermissions.isNotEmpty()) {
+            requestPermissions.launch(runtimePermissions.toTypedArray())
+        }
     }
 
     override fun onCreateFragment(savedInstanceState: Bundle?): Fragment {
@@ -80,7 +116,7 @@ class MainActivity : SingleFragmentActivity(), NavigationView.OnNavigationItemSe
         super.onNewIntent(intent)
         if (intent.hasExtra(EXTRA_OPEN_JOB_MANAGER)) {
             this.intent = intent.cloneFilter()
-            if (!navigationView.menu.findItem(R.id.item_nav_job_manager).isChecked) {
+            if (!binding.navigationView.menu.findItem(R.id.item_nav_job_manager).isChecked) {
                 replaceFragment(createSelectedFragment(R.id.item_nav_job_manager))
             }
         }
@@ -91,7 +127,7 @@ class MainActivity : SingleFragmentActivity(), NavigationView.OnNavigationItemSe
     }
 
     private fun createSelectedFragment(selectedId: Int): Fragment {
-        navigationView.menu.findItem(selectedId)?.isChecked = true
+        binding.navigationView.menu.findItem(selectedId)?.isChecked = true
         return when (selectedId) {
             R.id.item_nav_job_manager -> JobManagerFragment()
             else -> throw IllegalArgumentException("Unknown selected fragment $selectedId")
@@ -101,11 +137,11 @@ class MainActivity : SingleFragmentActivity(), NavigationView.OnNavigationItemSe
     override fun setSupportActionBar(toolbar: Toolbar?) {
         super.setSupportActionBar(toolbar)
         toolbar?.let {
-            currentDrawerListener?.let(drawerLayout::removeDrawerListener)
-            currentDrawerListener = ActionBarDrawerToggle(this, drawerLayout, it,
+            currentDrawerListener?.let(binding.drawerLayout::removeDrawerListener)
+            currentDrawerListener = ActionBarDrawerToggle(this, binding.drawerLayout, it,
                     R.string.navigation_drawer_open, R.string.navigation_drawer_close)
                     .also { actionBarDrawerToggle ->
-                        drawerLayout.addDrawerListener(actionBarDrawerToggle)
+                        binding.drawerLayout.addDrawerListener(actionBarDrawerToggle)
                         actionBarDrawerToggle.syncState()
                         it.setTag(R.id.toolbar_slide_drawable,
                                 actionBarDrawerToggle.drawerArrowDrawable)
@@ -115,7 +151,8 @@ class MainActivity : SingleFragmentActivity(), NavigationView.OnNavigationItemSe
 
     override fun onResume() {
         super.onResume()
-        registerReceiver(jobStatusChangedReceiver, IntentFilter(ACTION_JOB_DONE))
+        ContextCompat.registerReceiver(this, jobStatusChangedReceiver, IntentFilter(ACTION_JOB_DONE),
+                ContextCompat.RECEIVER_NOT_EXPORTED)
     }
 
     override fun onPause() {
@@ -123,18 +160,18 @@ class MainActivity : SingleFragmentActivity(), NavigationView.OnNavigationItemSe
         unregisterReceiver(jobStatusChangedReceiver)
     }
 
-    override fun onBackPressed() {
-        if (drawerLayout.isDrawerOpen(Gravity.START)) {
-            drawerLayout.closeDrawer(Gravity.START)
-        } else {
-            super.onBackPressed()
+    override fun consumeBackPress(): Boolean {
+        if (binding.drawerLayout.isDrawerOpen(Gravity.START)) {
+            binding.drawerLayout.closeDrawer(Gravity.START)
+            return true
         }
+        return super.consumeBackPress()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        for (i in 0 until navigationView.menu.size()) {
-            val menuItem = navigationView.menu.getItem(i)
+        for (i in 0 until binding.navigationView.menu.size()) {
+            val menuItem = binding.navigationView.menu.getItem(i)
             if (menuItem.isChecked) {
                 outState.putInt(KEY_SELECTED_FRAGMENT, menuItem.itemId)
                 break
@@ -143,7 +180,7 @@ class MainActivity : SingleFragmentActivity(), NavigationView.OnNavigationItemSe
     }
 
     override fun onNavigationItemSelected(item: MenuItem): Boolean {
-        drawerLayout.closeDrawer(Gravity.START)
+        binding.drawerLayout.closeDrawer(Gravity.START)
         when (item.itemId) {
             R.id.item_nav_job_manager -> {
                 if (!item.isChecked) replaceFragment(createSelectedFragment(item.itemId))

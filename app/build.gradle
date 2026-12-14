@@ -1,182 +1,158 @@
-buildscript {
-    repositories {
-        maven { url 'https://maven.fabric.io/public' }
-    }
-
-    dependencies {
-        //noinspection GradleDynamicVersion
-        classpath 'io.fabric.tools:gradle:1.+'
-    }
+plugins {
+    id 'com.android.application'
+    id 'com.google.devtools.ksp'
 }
-
-repositories {
-    maven { url 'https://maven.fabric.io/public' }
-}
-
-apply plugin: 'com.android.application'
-apply plugin: 'kotlin-android'
-apply plugin: 'kotlin-android-extensions'
-apply plugin: 'kotlin-kapt'
-apply plugin: 'io.fabric'
 
 def keyStorePass = hasProperty("key_store_password") ? key_store_password : ""
 
 android {
-    compileSdkVersion 27
-    defaultConfig {
-        applicationId "com.github.khangnt.mcp"
-        minSdkVersion 16
-        targetSdkVersion 27
-        versionCode 1
-        versionName "0.9.1"
-        testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
+    namespace = 'com.github.khangnt.mcp'
+    compileSdk = 37
 
-        javaCompileOptions {
-            annotationProcessorOptions {
-                arguments = ["room.schemaLocation": "$projectDir/schemas".toString()]
-            }
-        }
+    defaultConfig {
+        applicationId = "com.github.khangnt.mcp"
+        minSdk = 23
+        targetSdk = 36
+        versionCode = 1
+        versionName = "0.9.1"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     signingConfigs {
         debug {
-            storeFile file("debug.keystore")
-            storePassword "android"
-            keyAlias "androiddebugkey"
-            keyPassword "android"
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
         }
         release {
-            keyAlias 'MediaConverter'
-            keyPassword keyStorePass
-            storeFile file('release_key.jks')
-            storePassword keyStorePass
+            keyAlias = 'MediaConverter'
+            keyPassword = keyStorePass
+            storeFile = file('release_key.jks')
+            storePassword = keyStorePass
         }
     }
 
     buildTypes {
         debug {
-            applicationIdSuffix ".dev"
-            signingConfig signingConfigs.debug
-
-            ext.enableCrashlytics = false
+            applicationIdSuffix = ".dev"
+            signingConfig = signingConfigs.debug
         }
 
         release {
-            signingConfig signingConfigs.release
+            signingConfig = signingConfigs.release
 
-            shrinkResources true
-            minifyEnabled true
-            zipAlignEnabled true
+            shrinkResources = true
+            minifyEnabled = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 
     final _versionCode = 27
 
-    flavorDimensions 'cpuArch'
+    // ffmpeg ships as src/<flavor>/jniLibs/<abi>/libffmpeg.so. Android 10+ only lets apps execute
+    // binaries from nativeLibraryDir, so the libs must be extracted at install time (legacy packaging).
+    flavorDimensions = ['cpuArch']
     productFlavors {
-        arm {
-            dimension 'cpuArch'
-            ndk {
-                abiFilter 'armeabi'
-            }
-
-            versionCode 0 + _versionCode
-            versionNameSuffix "-arm"
-        }
         arm7 {
-            dimension 'cpuArch'
-            ndk {
-                abiFilter 'armeabi-v7a'
-            }
+            dimension = 'cpuArch'
+            ndk { abiFilters.add('armeabi-v7a') }
 
-            versionCode 10000 + _versionCode
-            versionNameSuffix "-arm7"
+            versionCode = 10000 + _versionCode
+            versionNameSuffix = "-arm7"
         }
         arm8 {
-            dimension 'cpuArch'
-            ndk {
-                abiFilters 'arm64-v8a'
-            }
+            dimension = 'cpuArch'
+            ndk { abiFilters.add('arm64-v8a') }
 
-            versionCode 20000 + _versionCode
-            versionNameSuffix "-arm8"
+            versionCode = 20000 + _versionCode
+            versionNameSuffix = "-arm8"
         }
         x86 {
-            dimension 'cpuArch'
-            ndk {
-                abiFilter 'x86'
-            }
+            dimension = 'cpuArch'
+            ndk { abiFilters.add('x86') }
 
-            versionCode 30000 + _versionCode
-            versionNameSuffix "-x86"
+            versionCode = 30000 + _versionCode
+            versionNameSuffix = "-x86"
         }
         x86_64 {
-            dimension 'cpuArch'
-            ndk {
-                abiFilter 'x86_64'
-            }
+            dimension = 'cpuArch'
+            ndk { abiFilters.add('x86_64') }
 
-            versionCode 40000 + _versionCode
-            versionNameSuffix "-x86_64"
+            versionCode = 40000 + _versionCode
+            versionNameSuffix = "-x86_64"
         }
     }
 
-    lintOptions {
-        ignore 'ExtraTranslation', 'MissingTranslation'
-    }
-
-    sourceSets {
-        main {
-            jni.srcDirs = []
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
         }
     }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        viewBinding = true
+        buildConfig = true
+    }
+
+    lint {
+        disable += ['ExtraTranslation', 'MissingTranslation']
+    }
+}
+
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
-    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
 
-    final supportLibVersion = '27.1.1'
-    implementation "com.android.support:appcompat-v7:$supportLibVersion"
-    implementation "com.android.support:cardview-v7:$supportLibVersion"
-    implementation "com.android.support:design:$supportLibVersion"
-    implementation 'com.android.support.constraint:constraint-layout:1.1.0'
+    implementation 'androidx.appcompat:appcompat:1.8.0'
+    implementation 'androidx.core:core-ktx:1.19.1'
+    implementation 'androidx.fragment:fragment-ktx:1.9.1'
+    implementation 'androidx.cardview:cardview:1.0.0'
+    implementation 'androidx.recyclerview:recyclerview:1.4.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.2.2'
+    implementation 'androidx.documentfile:documentfile:1.1.0'
+    implementation 'androidx.transition:transition:1.7.2'
+    implementation 'androidx.drawerlayout:drawerlayout:1.2.0'
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
+    implementation 'com.google.android.material:material:1.14.0'
 
-    final androidLifecycleExtensionVersion = "1.1.1"
-    implementation "android.arch.lifecycle:extensions:$androidLifecycleExtensionVersion"
-    kapt "android.arch.lifecycle:compiler:$androidLifecycleExtensionVersion"
+    final lifecycleVersion = '2.11.1'
+    implementation "androidx.lifecycle:lifecycle-viewmodel-ktx:$lifecycleVersion"
+    implementation "androidx.lifecycle:lifecycle-livedata-ktx:$lifecycleVersion"
 
-    final roomVersion = "1.1.0"
-    implementation "android.arch.persistence.room:runtime:$roomVersion"
-    implementation "android.arch.persistence.room:rxjava2:$roomVersion"
-    kapt "android.arch.persistence.room:compiler:$roomVersion"
+    final roomVersion = '2.8.5'
+    implementation "androidx.room:room-runtime:$roomVersion"
+    implementation "androidx.room:room-rxjava2:$roomVersion"
+    ksp "androidx.room:room-compiler:$roomVersion"
 
+    implementation 'io.reactivex.rxjava2:rxjava:2.2.21'
+    implementation 'io.reactivex.rxjava2:rxandroid:2.1.1'
 
-    implementation 'io.reactivex.rxjava2:rxjava:2.1.10'
-    implementation 'io.reactivex.rxjava2:rxandroid:2.0.2'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'com.squareup.okhttp3:logging-interceptor:4.12.0'
 
-    implementation 'com.squareup.okhttp3:okhttp:3.10.0'
-    implementation 'com.squareup.okhttp3:logging-interceptor:3.10.0'
+    implementation 'com.jakewharton.timber:timber:5.0.1'
 
-    implementation 'com.jakewharton.timber:timber:4.7.0'
+    implementation 'de.psdev.licensesdialog:licensesdialog:2.2.0'
 
-    implementation 'de.psdev.licensesdialog:licensesdialog:1.8.3'
+    implementation 'com.liulishuo.filedownloader:library:1.7.7'
 
-    implementation('com.crashlytics.sdk.android:crashlytics:2.9.2@aar') {
-        transitive = true
-    }
+    implementation 'cat.ereza:customactivityoncrash:2.4.0'
 
-    implementation 'com.liulishuo.filedownloader:library:1.7.1'
+    debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.14'
 
-    implementation 'cat.ereza:customactivityoncrash:2.2.0'
-
-    debugImplementation 'com.squareup.leakcanary:leakcanary-android:1.5.4'
-    releaseImplementation 'com.squareup.leakcanary:leakcanary-android-no-op:1.5.4'
-
-    testImplementation 'junit:junit:4.12'
-    androidTestImplementation 'com.android.support.test:runner:1.0.2'
-    androidTestImplementation 'com.android.support.test.espresso:espresso-core:3.0.2'
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test:runner:1.7.0'
+    androidTestImplementation 'androidx.test.ext:junit:1.3.0'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.7.0'
 }
 
 apply from: 'publish.gradle'
@@ -185,37 +161,33 @@ publishConfig {
     packageName = 'com.github.khangnt.mcp'
     track = 'beta'
     apkFiles = files(
-            "$buildDir/outputs/apk/arm/release/app-arm-release.apk",
-            "$buildDir/outputs/apk/arm7/release/app-arm7-release.apk",
-            "$buildDir/outputs/apk/arm8/release/app-arm8-release.apk",
-            "$buildDir/outputs/apk/x86/release/app-x86-release.apk",
-            "$buildDir/outputs/apk/x86_64/release/app-x86_64-release.apk"
+            "${layout.buildDirectory.get().asFile}/outputs/apk/arm7/release/app-arm7-release.apk",
+            "${layout.buildDirectory.get().asFile}/outputs/apk/arm8/release/app-arm8-release.apk",
+            "${layout.buildDirectory.get().asFile}/outputs/apk/x86/release/app-x86-release.apk",
+            "${layout.buildDirectory.get().asFile}/outputs/apk/x86_64/release/app-x86_64-release.apk"
     )
     mappings = files(
-            "$buildDir/outputs/mapping/arm/release/mapping.txt",
-            "$buildDir/outputs/mapping/arm7/release/mapping.txt",
-            "$buildDir/outputs/mapping/arm8/release/mapping.txt",
-            "$buildDir/outputs/mapping/x86/release/mapping.txt",
-            "$buildDir/outputs/mapping/x86_64/release/mapping.txt"
+            "${layout.buildDirectory.get().asFile}/outputs/mapping/arm7/release/mapping.txt",
+            "${layout.buildDirectory.get().asFile}/outputs/mapping/arm8/release/mapping.txt",
+            "${layout.buildDirectory.get().asFile}/outputs/mapping/x86/release/mapping.txt",
+            "${layout.buildDirectory.get().asFile}/outputs/mapping/x86_64/release/mapping.txt"
     )
     serviceAccountJson = 'app/service_account.json'
 }
 
 afterEvaluate {
-    tasks.create("testReleaseUnitTest").dependsOn(
-            "testArmReleaseUnitTest",
+    tasks.register("testReleaseUnitTest") { dependsOn(
             "testArm7ReleaseUnitTest",
             "testArm8ReleaseUnitTest",
             "testX86ReleaseUnitTest",
             "testX86_64ReleaseUnitTest"
-    )
-    tasks.create("lintRelease").dependsOn(
-            "lintArmRelease",
+    ) }
+    tasks.register("lintRelease") { dependsOn(
             "lintArm7Release",
             "lintArm8Release",
             "lintX86Release",
             "lintX86_64Release"
-    )
+    ) }
 }
 
 tasks.findByName("publishApks").dependsOn("assembleRelease")
