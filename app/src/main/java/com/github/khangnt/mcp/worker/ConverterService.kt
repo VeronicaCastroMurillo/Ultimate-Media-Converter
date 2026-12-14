@@ -23,6 +23,7 @@ import com.github.khangnt.mcp.db.job.Command
 import com.github.khangnt.mcp.db.job.Job
 import com.github.khangnt.mcp.misc.RunningJobStatus
 import com.github.khangnt.mcp.notification.NotificationHelper
+import com.github.khangnt.mcp.reportNonFatal
 import com.github.khangnt.mcp.ui.EXTRA_PENDING_INTENT
 import com.github.khangnt.mcp.ui.PermissionTransparentActivity
 import com.github.khangnt.mcp.util.hasWriteStoragePermission
@@ -87,16 +88,34 @@ private fun Bundle.toJob(): Job? {
 
 class ConverterService : Service() {
     companion object {
+        /**
+         * Foreground state last requested from the service. JobWorkerManager asks for it every time
+         * it checks for work; only changes are sent, because each start/stop intent has a cost:
+         * startForegroundService obliges the service to call startForeground, and startService
+         * from the background throws on Android 8+.
+         */
+        private var foregroundRequested = false
+
+        @Synchronized
         fun startForeground(appContext: Context) {
-            // onStartCommand always calls startForeground, as startForegroundService requires
+            if (foregroundRequested) return
+            foregroundRequested = true
             ContextCompat.startForegroundService(appContext,
                     Intent(appContext, ConverterService::class.java)
                             .setAction(ACTION_START_FOREGROUND))
         }
 
+        @Synchronized
         fun stopForeground(appContext: Context) {
+            if (!foregroundRequested) return // not running, nothing to stop
+            foregroundRequested = false
             appContext.startService(Intent(appContext, ConverterService::class.java)
                     .setAction(ACTION_STOP_FOREGROUND))
+        }
+
+        @Synchronized
+        private fun onForegroundStateChanged(inForeground: Boolean) {
+            foregroundRequested = inForeground
         }
     }
 
@@ -133,6 +152,14 @@ class ConverterService : Service() {
 
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_STOP_FOREGROUND) {
+            // Don't promote to foreground just to demote: the app may be in the background now,
+            // where Android refuses to start a foreground service.
+            stopForeground()
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
+
         goToForeground(force = true)
         if (intent == null) {
             jobWorkerManager.maybeLaunchWorker()
@@ -141,7 +168,6 @@ class ConverterService : Service() {
 
         when (intent.action) {
             ACTION_START_FOREGROUND -> Unit // already on foreground
-            ACTION_STOP_FOREGROUND -> stopForeground()
 
         /****************************** CALLED BY EXTERNAL APP ******************************/
             ACTION_ADD_JOB -> {
@@ -176,6 +202,7 @@ class ConverterService : Service() {
     override fun onDestroy() {
         super.onDestroy()
         stopForeground()
+        onForegroundStateChanged(false)
         notificationUpdateDisposable?.dispose()
     }
 
@@ -198,9 +225,18 @@ class ConverterService : Service() {
     @MainThread
     private fun goToForeground(force: Boolean = false) {
         if (!inForeground || force) {
-            inForeground = true
-            ServiceCompat.startForeground(this, CONVERTER_NOTIFICATION_ID,
-                    notificationBuilder.build(), foregroundServiceType())
+            try {
+                ServiceCompat.startForeground(this, CONVERTER_NOTIFICATION_ID,
+                        notificationBuilder.build(), foregroundServiceType())
+                inForeground = true
+                onForegroundStateChanged(true)
+            } catch (refused: IllegalStateException) {
+                // ForegroundServiceStartNotAllowedException and InvalidForegroundServiceTypeException
+                // (Android 12+): conversions keep running, but Android may stop the app sooner.
+                inForeground = false
+                onForegroundStateChanged(false)
+                reportNonFatal(refused, "ConverterService#goToForeground")
+            }
         }
         if (!serviceWakeLock.isHeld) {
             serviceWakeLock.acquire()
